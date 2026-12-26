@@ -47,7 +47,7 @@
 <h3>Your documents</h3>
 <p>Folquill opens, edits and saves PDFs on your own computer. The app's page is locked by a security policy that blocks it from connecting to the internet, so it cannot send your documents anywhere. We never receive your files.</p>
 <h3>What the app stores on your computer</h3>
-<p>To work, Folquill keeps some information inside the app on your computer. None of it is sent to us.</p>
+<p>To work, Folquill keeps some information inside the app on your computer. Apart from Pro activation (below), none of it is sent to us.</p>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">How to delete it</th></tr></thead>
 <tbody>
@@ -56,7 +56,7 @@
 <tr><td>Smart Fill details (name, address and others you enter)</td><td>To fill forms for you</td><td>Smart tab, My Details</td></tr>
 <tr><td>A recovery copy of unsaved work</td><td>To restore your work if the app closes unexpectedly</td><td>Deleted automatically when you save or close the document</td></tr>
 <tr><td>A cache of OCR language data</td><td>To read scans faster next time</td><td>Delete the app's data folder (see below)</td></tr>
-<tr><td>Your Pro licence key (contains your name and email)</td><td>To unlock Pro</td><td>Help, Folquill Pro, Remove licence from this PC</td></tr>
+<tr><td>Your Pro key and activation pass (with your name and a shortened email), stored encrypted for your Windows account</td><td>To unlock Pro</td><td>Help &amp; about, Folquill Pro, Remove Pro from this PC</td></tr>
 </tbody></table></div>
 <p>When you uninstall Folquill, its program files are removed. App data is kept in your user folder (<code>%LOCALAPPDATA%\Folquill</code>) and you can delete that folder to remove everything.</p>
 <h3>Voice typing (Pro)</h3>
@@ -73,6 +73,13 @@
 <p>The website uses no cookies, no analytics, no tracking pixels, no advertising and no embedded content from other sites. Fonts are stored on this website, not loaded from Google. The interactive demos run only in your browser and send nothing. See the <a href="cookies.html">cookie policy</a>.</p>
 <p>Downloads are served by GitHub from the Folquill repository on github.com.</p>
 
+<h2>Pro activation</h2>
+<p>Folquill Pro is activated online so that one key can't be used on unlimited computers. Folquill.exe (not the editor page) contacts our licence server when you enter a key, about every few days afterwards while you're online, and when you remove Pro from a PC. Each time it sends:</p>
+<ul><li>your Pro key</li><li>a code made by scrambling your PC's Windows machine ID with a one-way function (it can't be turned back into the ID)</li><li>your PC's name, as set in Windows, so you can tell your PCs apart if you contact us</li><li>the Folquill version</li></ul>
+<p>The server also sees your IP address. We don't store it; we keep only a scrambled form that changes every day, for at most a short time, to stop people guessing keys. No documents, file names or usage details are ever sent.</p>
+<p>The server keeps: your key, your name and email (from your purchase), which PCs the key is activated on (the scrambled code, the PC name, the Folquill version, and when each PC was added and last checked in), and a log of activations and changes to the key. We use this to let you use Pro on up to 2 PCs, to stop shared or refunded keys, and to help you if you lose your key. If you bought through Gumroad, the server asks Gumroad to confirm your purchase and whether it was refunded.</p>
+<p>The licence server runs on Supabase (Supabase, Inc.), which stores this data for us in the European Union (Stockholm, Sweden) under a data processing agreement. You can see which PCs use your key, or ask us to remove them, by contacting us.</p>
+
 <h2>When you buy Folquill Pro</h2>
 <p>Payments are handled by our payment provider, which is named on the checkout page. The payment provider collects your payment details; we never see your card or bank details. The provider is responsible for its own processing under its privacy policy.</p>
 <p>From the provider we receive:</p>
@@ -85,12 +92,13 @@
 <li>To send and support your licence: performing our contract with you.</li>
 <li>To keep sales and tax records: complying with legal obligations.</li>
 <li>To answer messages and keep our records accurate: our legitimate interest in running the business.</li>
+<li>Pro activation and the PC list: performing our contract with you (it's how the 2-PC licence works) and our legitimate interest in preventing key sharing.</li>
 <li>Update check: your consent, given when Folquill first asks. Turn it off in Help &amp; about.</li>
 <li>Voice typing: your consent. You can give it once or for every time. To withdraw an "Always allow", open Help, Folquill Pro, and choose Ask before online voice typing.</li>
 </ul>
 
 <h2>International transfers</h2>
-<p>We are based in Pakistan. Our payment provider and GitHub are based in the United States and may process data in other countries. Where the law requires it, these providers use safeguards such as standard contractual clauses.</p>
+<p>We are based in Pakistan. Our payment provider (Gumroad), Supabase and GitHub are based in the United States and may process data in other countries. Where the law requires it, these providers use safeguards such as standard contractual clauses.</p>
 
 <h2>Your rights</h2>
 <p>Depending on where you live, you can ask us to show you the personal data we hold about you, correct it, delete it, limit or object to how we use it, or give you a copy. Contact <span data-contact>GitHub Issues</span>. We reply within 30 days. We may need to keep some records where the law requires it, such as tax records. You also have the right to complain to your local data protection authority.</p>

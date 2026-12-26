@@ -2,7 +2,7 @@
 
 **The private, offline PDF editor for Windows.**
 
-Edit the real text of a PDF in its original font, sign, fill forms, read scans with OCR in 14 languages, merge and organise pages, and black out personal details. Your files are opened, edited and saved on your own computer and are never uploaded. There is no account. Everything works offline except two things that ask first: voice typing (Pro), which uses an online speech service, and the optional update check, which asks GitHub whether a new version is out.
+Edit the real text of a PDF in its original font, sign, fill forms, read scans with OCR (English free, 13 more languages in Pro), merge and organise pages, and black out personal details. Your files are opened, edited and saved on your own computer and are never uploaded. There is no account. Everything works offline except two things that ask first: voice typing (Pro), which uses an online speech service, and the optional update check, which asks GitHub whether a new version is out.
 
 **Website and download: https://xardarii.github.io/folquill**
 
@@ -19,12 +19,17 @@ If Windows shows "Windows protected your PC", click **More info**, then **Run an
 | Edit text, images and signatures | Yes | Yes |
 | Sign, fill forms, stamps, notes, highlights | Yes | Yes |
 | Merge, split, reorder, rotate, crop, compress | Yes | Yes |
-| OCR for scans in 14 languages | Yes | Yes |
-| Passwords and manual redaction | Yes | Yes |
+| OCR for scans in English | Yes | Yes |
+| OCR in 13 more languages (Urdu, Arabic, Hindi, Chinese...) | | Yes |
+| Manual redaction (black out) | Yes | Yes |
+| Convert to Word | | Yes |
+| Add or remove passwords | | Yes |
 | Smart Redact (finds and hides personal details automatically) | | Yes |
 | Smart Fill (fills forms with your saved details) | | Yes |
 | Voice typing and text prediction | | Yes |
 | Price | Free, no time limit | One-time payment, no subscription |
+
+A Pro key is activated online once per PC (up to 2 PCs) and then works offline; Folquill checks it again whenever you're online, at least every 90 days.
 
 See [pricing](https://xardarii.github.io/folquill/#pricing).
 
