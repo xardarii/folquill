@@ -2,8 +2,8 @@
 const SITE = {
   // Your support email. Required before selling: buyers need it for refunds and privacy requests.
   SUPPORT_EMAIL: '',
-  // Your checkout link (Gumroad, Lemon Squeezy...). The Buy button stays off until both are filled in.
-  BUY_URL: '',
+  // Your checkout link (Gumroad). The Buy button turns on when this is filled in.
+  BUY_URL: 'https://shshmirr.gumroad.com/l/brmip',
   DOWNLOAD_URL: 'https://github.com/xardarii/folquill/releases/latest/download/Folquill.zip',
   ISSUES_URL: 'https://github.com/xardarii/folquill/issues',
 };

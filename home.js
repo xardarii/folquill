@@ -198,7 +198,7 @@ function findPII(text, kinds) {
     document.querySelector('[data-price-note]').textContent = p.note;
   });
   const buy = document.getElementById('buy');
-  if (SITE.BUY_URL && SITE.SUPPORT_EMAIL) {
+  if (SITE.BUY_URL) {
     buy.href = SITE.BUY_URL; buy.removeAttribute('aria-disabled'); buy.textContent = 'Buy Pro';
     document.getElementById('buyNote').innerHTML = 'Your key arrives by email. Refund within 14 days, see the <a href="refunds.html">refund policy</a>.';
   } else buy.addEventListener('click', (e) => e.preventDefault());
