@@ -46,6 +46,6 @@ Folquill is proprietary software. This repository holds the website and release 
 - [Refund policy](https://xardarii.github.io/folquill/refunds.html)
 - [Credits and open-source licences](https://xardarii.github.io/folquill/credits.html)
 
-Seller: shshmirr, an individual developer based in Pakistan.
+Seller: Wagma Studios, a one-person software studio based in Pakistan.
 
 © 2026 shshmirr. All rights reserved. Made by shshmirr w/ love.
