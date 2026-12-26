@@ -123,10 +123,12 @@ $('#outBtn').onclick = () => signOut();
 
 /* ---------- dashboard ---------- */
 const L = { page: 0, total: 0, rows: [], sel: null };
+let SETUP = { mail: false, gumroad: false };
 async function start() {
   try { await api('stats'); } catch (err) { return signOut(err.message); }
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#who').textContent = S.email;
   showView('keys'); loadStats(); loadList(); loadSecurity(true);
+  api('setup').then((j) => { SETUP = j; }).catch(() => {});
 }
 // keep the key list current: new Gumroad buyers appear when they activate, without a reload
 function liveRefresh() {
@@ -139,11 +141,14 @@ const figs = (items) => items.map(([v, t, cls], i) => `<div class="fig ${i === 0
 
 /* ---------- security log ---------- */
 function showView(v) {
-  $('#keysView').classList.toggle('hidden', v !== 'keys'); $('#secView').classList.toggle('hidden', v !== 'sec');
-  $('#keysTab').removeAttribute('aria-current'); $('#secTab').removeAttribute('aria-current');
-  (v === 'keys' ? $('#keysTab') : $('#secTab')).setAttribute('aria-current', 'page');
+  for (const [name, view, tab] of [['keys', '#keysView', '#keysTab'], ['gum', '#gumView', '#gumTab'], ['sec', '#secView', '#secTab']]) {
+    $(view).classList.toggle('hidden', v !== name);
+    if (v === name) $(tab).setAttribute('aria-current', 'page'); else $(tab).removeAttribute('aria-current');
+  }
 }
 $('#keysTab').onclick = () => showView('keys');
+$('#gumTab').onclick = () => { showView('gum'); loadGumroad(); };
+$('#gumReload').onclick = () => loadGumroad();
 $('#secTab').onclick = () => { showView('sec'); loadSecurity(); };
 $('#secReload').onclick = () => loadSecurity();
 $('#outAll').onclick = async () => {
@@ -164,6 +169,8 @@ function secText(e) {
     case 'mfa_fail': return x.reason === 'wrong_code' ? 'Wrong 6-digit code' : 'Code step refused (sign-in expired or faked)';
     case 'mfa_blocked': return 'Locked out after too many wrong codes';
     case 'signout_all': return 'Signed out all devices';
+    case 'gum_code_created': return 'Made Gumroad discount code ' + (x.code || '');
+    case 'gum_code_deleted': return 'Deleted Gumroad discount code ' + (x.code || '');
     case 'api_denied': return ({ no_login: 'Request without a login refused', bad_login: 'Request with a fake or expired login refused', not_admin: 'Request from a non-admin account refused', no_2step: 'Request that skipped the 6-digit code refused' })[x.reason] || 'Request refused';
     default: return e.kind;
   }
@@ -220,8 +227,10 @@ $('#st').onchange = () => { L.page = 0; loadList(); };
 $('#prev').onclick = () => { L.page--; loadList(); };
 $('#next').onclick = () => { L.page++; loadList(); };
 
+const DL_SETUP = 'https://github.com/xardarii/folquill/releases/latest/download/FolquillSetup.exe';
+const DL_ZIP = 'https://github.com/xardarii/folquill/releases/latest/download/Folquill.zip';
 function buyerMessage(l) {
-  return `Hi${l.name ? ' ' + l.name : ''}, thank you for buying Folquill Pro!\n\nYour Pro key:\n${l.key}\n\nTo turn on Pro: open Folquill, go to the Smart tab, click Folquill Pro, then "I have a key" and paste the key. It needs the internet once to activate, then works offline. You can use it on up to ${l.max_devices} PC${l.max_devices === 1 ? '' : 's'}.`;
+  return `Hi${l.name ? ' ' + l.name : ''}, here is your Folquill Pro key:\n${l.key}\n\n1. Download Folquill for Windows (free, no admin password needed):\nInstaller: ${DL_SETUP}\nOr .zip: ${DL_ZIP}\n\n2. Open Folquill, click Pro in the top right, then "I have a key", and paste the key while you're online.\n\nQuestions? Email wagma.support@gmail.com`;
 }
 
 async function openKey(id) {
@@ -238,6 +247,7 @@ async function openKey(id) {
       <div class="slots">${pips(live.length, l.max_devices)}<span>${live.length} of ${l.max_devices} PC${l.max_devices === 1 ? '' : 's'} in use</span><button class="btn small" id="cKey" type="button">${icon('copy')}Copy key</button></div>
     </div>
     <div class="row">
+      <button class="btn small" id="mail" type="button">${icon('mail')}Email key</button>
       <button class="btn small" id="cMsg" type="button">Copy buyer message</button>
       ${l.status === 'active' ? '<button class="btn small" id="off" type="button">Turn off</button>' : '<button class="btn small" id="on" type="button">Turn back on</button>'}
       ${l.status !== 'refunded' ? '<button class="btn small" id="ref" type="button">Mark refunded</button>' : ''}
@@ -254,6 +264,7 @@ async function openKey(id) {
   const act = async (fn, msg) => { try { await fn(); toast(msg); await openKey(id); loadList(); loadStats(); } catch (err) { toast(err.message); } };
   $('#cKey').onclick = () => copy(l.key, 'Key');
   $('#cMsg').onclick = () => copy(buyerMessage(l), 'Message');
+  $('#mail').onclick = () => openGift(l);
   if ($('#off')) $('#off').onclick = () => confirm('Turn off this key? Pro stops on its PCs the next time they check in (within 90 days, usually within a few days).') && act(() => api('update', { id, status: 'disabled' }), 'Key turned off');
   if ($('#on')) $('#on').onclick = () => act(() => api('update', { id, status: 'active' }), 'Key turned back on');
   if ($('#ref')) $('#ref').onclick = () => confirm('Mark this key as refunded? It stops unlocking Pro.') && act(() => api('update', { id, status: 'refunded' }), 'Marked refunded');
@@ -264,7 +275,7 @@ async function openKey(id) {
     try { await api('delete', { id }); L.sel = null; d.innerHTML = PLACEHOLDER; toast('Key deleted'); loadList(); loadStats(); } catch (err) { toast(err.message); }
   };
 }
-function evTone(e) { return ['activated', 'created'].includes(e.kind) ? 'good' : ['device_limit', 'blocked', 'refunded'].includes(e.kind) ? 'badx' : ''; }
+function evTone(e) { return ['activated', 'created', 'emailed'].includes(e.kind) ? 'good' : ['device_limit', 'blocked', 'refunded', 'email_failed'].includes(e.kind) ? 'badx' : ''; }
 function evText(e) {
   const x = e.detail || {};
   const who = x.by ? ' by ' + x.by : '';
@@ -275,6 +286,8 @@ function evText(e) {
     case 'device_limit': return 'Refused on ' + (x.device || 'a PC') + ': all PC slots in use';
     case 'blocked': return 'Refused (' + (x.reason || x.status || 'blocked') + ')' + (x.device ? ' on ' + x.device : '');
     case 'refunded': return 'Refund noticed' + (x.via ? ' via ' + x.via : '');
+    case 'emailed': return 'Emailed to ' + (x.to || '') + who;
+    case 'email_failed': return 'Email to ' + (x.to || '') + ' failed' + who;
     case 'edited': { const f = Object.keys(x).filter((k) => k !== 'by'); return 'Edited ' + f.map((k) => k === 'status' ? 'status → ' + (STATUS[x.status] || x.status) : k.replace('_', ' ')).join(', ') + who; }
     default: return e.kind;
   }
@@ -300,3 +313,99 @@ $('#madeCopy').onclick = () => copy($('#madeMsg').textContent, 'Message');
 $('#madeClose').onclick = () => $('#madeDlg').close();
 
 if (S) start();
+
+
+/* ---------- gift a key / email a key ---------- */
+let giftFor = null; // null: make a new gift key; otherwise the key being emailed
+function openGift(l) {
+  giftFor = l || null;
+  $('#giftForm').reset(); $('#giftErr').textContent = '';
+  $('#giftTitle').textContent = l ? 'Email this key' : 'Gift a Pro key';
+  $('#giftLede').textContent = l ? 'Sends the key with the download links and how to activate it.' : 'Makes a free key and emails it with the download links.';
+  $('#giftNew').classList.toggle('hidden', !!l); $('#giftDevWrap').classList.toggle('hidden', !!l);
+  if (l) $('#gEmail').value = l.email || '';
+  $('#giftNote').textContent = SETUP.mail ? 'Sent from your support Gmail.' : 'Automatic email isn\'t set up yet, so this opens a ready-made email in Gmail for you to send.';
+  $('#giftDlg').showModal(); (l ? $('#gEmail') : $('#gName')).focus();
+}
+$('#giftBtn').onclick = () => openGift(null);
+$('#giftForm').onsubmit = async (e) => {
+  if (e.submitter && e.submitter.value === 'cancel') return;
+  e.preventDefault(); $('#giftErr').textContent = '';
+  const email = $('#gEmail').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { $('#giftErr').textContent = 'Enter a valid email address.'; return; }
+  $('#giftGo').disabled = true;
+  try {
+    let l = giftFor;
+    if (!l) {
+      const j = await api('create', { name: $('#gName').value, email, source: 'gift', max_devices: $('#gDev').value, notes: 'Gift', count: 1 });
+      l = j.licences[0];
+    }
+    const r = await api('send_key', { id: l.id, email, name: l.name || $('#gName').value, message: $('#gMsg').value });
+    $('#giftDlg').close();
+    if (r.sent) toast('Key emailed to ' + email);
+    else {
+      const u = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(r.compose.to) + '&su=' + encodeURIComponent(r.compose.subject) + '&body=' + encodeURIComponent(r.compose.text);
+      const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; document.body.append(a); a.click(); a.remove();
+      toast('Key made. Gmail opened with the email ready: press Send there.');
+    }
+    L.page = 0; loadList(); loadStats(); openKey(l.id);
+  } catch (err) { $('#giftErr').textContent = err.message; }
+  finally { $('#giftGo').disabled = false; }
+};
+
+/* ---------- Gumroad ---------- */
+const money = (c) => '$' + (Number(c || 0) / 100).toFixed(2).replace(/\.00$/, '');
+async function loadGumroad() {
+  const body = $('#gumBody');
+  if (!SETUP.gumroad) { try { SETUP = await api('setup'); } catch {} }
+  if (!SETUP.gumroad) {
+    body.innerHTML = `<div class="setup"><b>Connect Gumroad to manage it from here.</b> You'll be able to make and delete discount codes and see recent sales.
+      <ol><li>In Gumroad, open <b>Settings → Advanced → Applications</b>, create an application (any name, redirect URI <code>https://localhost</code>), then click <b>Generate access token</b>.</li>
+      <li>On your PC, run <code>license-tools\Connect services.cmd</code> and paste the token when it asks. It goes straight into Supabase as the <code>GUMROAD_TOKEN</code> secret.</li>
+      <li>Come back here and click Refresh.</li></ol></div>`;
+    return;
+  }
+  body.innerHTML = '<div class="placeholder">Loading…</div>';
+  let j; try { j = await api('gum_overview'); } catch (err) { body.innerHTML = `<div class="setup">${esc(err.message)}</div>`; return; }
+  const p = j.product || {};
+  const link = (code) => (p.url || 'https://wagma.gumroad.com/l/brmip') + '/' + encodeURIComponent(code);
+  body.innerHTML = `
+    <div class="gcard">
+      <div><h2>${esc(p.name || 'Folquill Pro')}</h2><div class="meta">${esc(p.price || '')} · ${p.published ? '<span class="tag ok">Published</span>' : '<span class="tag bad">Not published</span>'} · <a href="${esc(p.url || '#')}" target="_blank" rel="noopener noreferrer">${esc(p.url || '')}</a></div></div>
+      <div class="figs"><div><b>${p.sales ?? 0}</b><span>sales</span></div><div><b>${money(p.revenue_cents)}</b><span>revenue</span></div></div>
+    </div>
+    <div class="gsect"><h3>Discount codes</h3>
+      <form class="codeform" id="codeForm">
+        <div><label for="cCode">Code</label><input id="cCode" placeholder="e.g. LAUNCH50" autocomplete="off" required></div>
+        <div><label for="cKind">Type</label><select id="cKind"><option value="percent">% off</option><option value="cents">$ off</option></select></div>
+        <div><label for="cAmt">Amount</label><input id="cAmt" type="number" min="1" step="1" placeholder="50" required></div>
+        <div><label for="cMax">Uses (blank = no limit)</label><input id="cMax" type="number" min="1" step="1"></div>
+        <button class="btn primary" id="cGo" type="submit">${icon('plus')}Make code</button>
+      </form>
+      <div class="err" id="codeErr" role="alert"></div>
+      <div class="table gtable"><table><thead><tr><th>Code</th><th>Discount</th><th>Used</th><th></th></tr></thead><tbody>
+      ${j.codes.length ? j.codes.map((c) => `<tr><td class="code">${esc(c.code)}</td><td>${c.kind === 'percent' ? esc(String(c.amount)) + '% off' : money(c.amount) + ' off'}</td><td>${c.used}${c.max ? ' of ' + c.max : ''}</td>
+        <td style="text-align:right;white-space:nowrap"><button class="btn small" data-link="${esc(link(c.code))}" type="button">${icon('copy')}Copy link</button><button class="btn small danger" data-del="${esc(c.id)}" data-code="${esc(c.code)}" type="button">${icon('trash')}Delete</button></td></tr>`).join('')
+        : '<tr><td colspan="4" style="color:var(--faint)">No discount codes yet.</td></tr>'}
+      </tbody></table></div>
+    </div>
+    <div class="gsect"><h3>Recent sales</h3>
+      <div class="table gtable"><table><thead><tr><th>When</th><th>Buyer</th><th>Paid</th><th>Code</th><th></th></tr></thead><tbody>
+      ${j.sales.length ? j.sales.map((x) => `<tr><td style="white-space:nowrap">${fmtT(x.at)}</td><td>${esc(x.name || '')}<div class="sub" style="color:var(--faint)">${esc(x.email || '')}</div></td><td>${esc(String(x.price ?? ''))}</td><td>${x.code ? '<span class="code">' + esc(x.code) + '</span>' : ''}</td><td>${x.refunded ? '<span class="tag bad">Refunded</span>' : x.disputed ? '<span class="tag bad">Disputed</span>' : ''}</td></tr>`).join('')
+        : '<tr><td colspan="5" style="color:var(--faint)">No sales yet.</td></tr>'}
+      </tbody></table></div>
+    </div>`;
+  $('#codeForm').onsubmit = async (e) => {
+    e.preventDefault(); $('#codeErr').textContent = ''; $('#cGo').disabled = true;
+    try {
+      await api('gum_code_create', { code: $('#cCode').value.trim(), kind: $('#cKind').value, amount: $('#cKind').value === 'cents' ? Math.round(Number($('#cAmt').value) * 100) : $('#cAmt').value, max: $('#cMax').value });
+      toast('Discount code made'); loadGumroad();
+    } catch (err) { $('#codeErr').textContent = err.message; $('#cGo').disabled = false; }
+  };
+  $('#cKind').onchange = () => { $('#cAmt').placeholder = $('#cKind').value === 'cents' ? '3 (dollars)' : '50'; $('#cAmt').step = $('#cKind').value === 'cents' ? '0.01' : '1'; };
+  body.querySelectorAll('[data-link]').forEach((b) => b.onclick = () => copy(b.dataset.link, 'Link'));
+  body.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => {
+    if (!confirm('Delete the discount code ' + b.dataset.code + '? Links with it stop giving the discount.')) return;
+    try { await api('gum_code_delete', { id: b.dataset.del, code: b.dataset.code }); toast('Code deleted'); loadGumroad(); } catch (err) { toast(err.message); }
+  });
+}
