@@ -48,4 +48,4 @@ Folquill is proprietary software. This repository holds the website and release 
 
 Seller: Wagma Studios, a one-person software studio based in Pakistan.
 
-© 2026 shshmirr. All rights reserved. Made by shshmirr w/ love.
+© 2026 Wagma Studios. All rights reserved. Made by Wagma Studios w/ love.
