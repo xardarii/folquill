@@ -270,11 +270,26 @@ $('#loginForm').onsubmit = async (e) => {
     const f = await gt('POST', '/factors', T.access_token, { factor_type: 'totp', friendly_name: 'Folquill admin ' + new Date().toISOString().slice(0, 16) });
     T.factor = f.id;
     const qr = f.totp.qr_code || '';
-    $('#qrImg').src = qr.startsWith('data:image/svg+xml;utf-8,') ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qr.slice(25)) : qr;
+    $('#qrImg').src = qrSrc(qr);
     $('#secretTxt').textContent = f.totp.secret;
     $('#setupCode').value = ''; $('#setupErr').textContent = ''; showStep('#setupForm');
   } catch (err) { $('#loginErr').textContent = err.message; }
 };
+// Supabase returns the QR as raw SVG markup (older versions: a "data:image/svg+xml;utf-8," URI).
+function qrSrc(qr) {
+  let svg = String(qr || '').trim();
+  if (svg.startsWith('data:')) {
+    const i = svg.indexOf(',');
+    const head = svg.slice(0, i), body = svg.slice(i + 1);
+    if (/;base64/i.test(head)) return svg;
+    try { svg = decodeURIComponent(body); } catch { svg = body; }
+  }
+  const at = svg.search(/<svg[\s>]/);
+  if (at < 0) return '';
+  svg = svg.slice(at);
+  if (!/\sxmlns=/.test(svg.slice(0, svg.indexOf('>')))) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
 async function finishCode(input, errEl, setup) {
   errEl.textContent = '';
   try {
