@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src data:; connect-src https://xdswdteddebujjrdvxwk.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Folquill Admin</title>
+<script src="config.js"></script>
+<style>
+@font-face{font-family:Manrope;font-weight:200 800;src:url(../fonts/manrope.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:100 900;src:url(../fonts/inter.woff2) format("woff2")}
+:root{
+  --night:#140f24;--plum:#241a44;--panel:#1c1533;--line:#33295a;--soft:#a99fc9;--text:#f3f0fb;
+  --violet:#7b39fc;--violet-2:#9a6bff;--ok:#3ccf8e;--warn:#f2b84b;--bad:#ff6b81;
+  --r:10px;--mono:ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--night);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--violet-2);outline-offset:2px}
+.hidden{display:none!important}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--plum);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--violet-2)}
+.btn.primary{background:var(--violet);border-color:var(--violet)}
+.btn.primary:hover{background:#6a2be8}
+.btn.danger{color:var(--bad);border-color:#5a2b3d}
+.btn.small{height:28px;padding:0 10px;font-size:13px}
+input,select,textarea{background:#120d21;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+textarea{resize:vertical;min-height:64px}
+label{display:block;font-size:12.5px;color:var(--soft);margin:12px 0 4px}
+
+/* sign in */
+#login{min-height:100%;display:grid;place-items:center;padding:24px}
+#login form{width:min(380px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px}
+#login h1{font:700 22px Manrope;margin:0 0 4px}
+#login p{margin:0 0 8px;color:var(--soft)}
+#login .btn{width:100%;justify-content:center;margin-top:18px;height:40px}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin-top:10px}
+
+/* app */
+#app{display:grid;grid-template-rows:auto 1fr;height:100%}
+.keysview,.secview{display:grid;min-height:0}
+.keysview{grid-template-rows:auto 1fr}
+.secview{grid-template-rows:auto auto auto 1fr}
+nav.views{display:flex;gap:4px}
+nav.views .btn{background:transparent;border-color:transparent;color:var(--soft)}
+nav.views .btn[aria-current="page"]{background:var(--plum);border-color:var(--line);color:var(--text)}
+.badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center}
+.alert{margin:14px 22px 0;padding:10px 14px;border-radius:8px;border:1px solid #6b2b3a;background:#2a1220;color:#ffd0d8}
+.alert.calm{border-color:#1f6b4b;background:#10261d;color:#c8f3df}
+.secview .tools{align-items:center}
+.secview .tools p{flex:1;margin:0;color:var(--soft);font-size:13px}
+tr.bad td:first-child{box-shadow:inset 3px 0 var(--bad)}
+.secview tbody tr{cursor:default}
+.secview td{font-size:13px}
+.qr{display:grid;place-items:center;background:#fff;border-radius:10px;padding:12px;margin:12px auto 4px;width:204px}
+.qr img{width:180px;height:180px;display:block}
+.secret{font-family:var(--mono);font-size:12.5px;word-break:break-all;color:var(--soft);text-align:center}
+.code{font:600 22px var(--mono);letter-spacing:.35em;text-align:center}
+#login ol{margin:6px 0 0;padding-left:20px;color:var(--soft);font-size:13px}
+.linkbtn{background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;padding:0;margin-top:12px;font-size:13px}
+header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line)}
+header h1{font:700 17px Manrope;margin:0}
+header .who{margin-left:auto;color:var(--soft);font-size:13px}
+.stats{display:flex;gap:28px;padding:16px 22px;border-bottom:1px solid var(--line);overflow-x:auto}
+.stat b{display:block;font:700 22px Manrope}
+.stat span{color:var(--soft);font-size:12.5px;white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) 420px;min-height:0}
+.listpane{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.tools{display:flex;gap:10px;padding:14px 22px}
+.tools input{flex:1}
+.tools select{width:150px}
+.table{overflow:auto;flex:1}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;background:var(--night);text-align:left;font-weight:600;font-size:12.5px;color:var(--soft);padding:8px 12px;border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid #241c40;vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#1a1430}
+tbody tr.sel{background:#251b47}
+td .sub{color:var(--soft);font-size:12.5px}
+.key{font-family:var(--mono);font-size:12.5px;letter-spacing:.02em}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid}
+.pill.active{color:var(--ok);border-color:#1f6b4b}
+.pill.disabled{color:var(--warn);border-color:#6b5320}
+.pill.refunded{color:var(--bad);border-color:#6b2b3a}
+.pager{display:flex;align-items:center;gap:10px;padding:10px 22px;border-top:1px solid var(--line);color:var(--soft);font-size:13px}
+.pager .btn{margin-left:auto}
+.empty{padding:40px 22px;color:var(--soft)}
+
+.detail{overflow:auto;padding:20px 22px}
+.detail h2{font:700 18px Manrope;margin:0 0 2px}
+.detail h3{font:600 13px Manrope;color:var(--soft);margin:22px 0 8px}
+.keybox{display:flex;align-items:center;gap:8px;background:#120d21;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:12px 0}
+.keybox .key{flex:1;font-size:14px;user-select:all;word-break:break-all}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.dev{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #241c40}
+.dev .sub{color:var(--soft);font-size:12.5px}
+.dev .btn{margin-left:auto}
+.dev.off{opacity:.5}
+.ev{display:flex;gap:10px;font-size:13px;padding:5px 0;border-bottom:1px solid #1f1838}
+.ev time{color:var(--soft);white-space:nowrap;width:118px;flex:none}
+.placeholder{color:var(--soft);padding:40px 0;text-align:center}
+
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:24px;width:min(460px,94vw)}
+dialog::backdrop{background:rgba(8,5,16,.7)}
+dialog h2{font:700 18px Manrope;margin:0}
+dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.msg{white-space:pre-wrap;background:#120d21;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--plum);border:1px solid var(--line);padding:9px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+@media (max-width:900px){main{grid-template-columns:1fr}.listpane{border-right:0}.detail{border-top:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <form id="loginForm">
+    <h1>Folquill Admin</h1>
+    <p>Sign in with your admin account.</p>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn primary" type="submit">Sign in</button>
+    <div class="err" id="loginErr" role="alert"></div>
+  </form>
+  <form id="codeForm" class="hidden">
+    <h1>Enter your code</h1>
+    <p>Open your authenticator app and type the 6-digit code for Folquill.</p>
+    <label for="code">6-digit code</label><input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required>
+    <button class="btn primary" type="submit">Sign in</button>
+    <div class="err" id="codeErr" role="alert"></div>
+    <button class="linkbtn" type="button" data-back>Use a different account</button>
+  </form>
+  <form id="setupForm" class="hidden">
+    <h1>Set up 2-step login</h1>
+    <p>Signing in will need your password and a code from your phone. This is a one-time setup.</p>
+    <ol><li>Install an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or similar).</li><li>In the app, add an account and scan this code.</li><li>Type the 6-digit code the app shows.</li></ol>
+    <div class="qr"><img id="qrImg" alt="QR code to scan with your authenticator app"></div>
+    <div class="secret">Can't scan? Enter this key in the app:<br><span id="secretTxt"></span></div>
+    <label for="setupCode">6-digit code</label><input id="setupCode" class="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required>
+    <button class="btn primary" type="submit">Turn on and sign in</button>
+    <div class="err" id="setupErr" role="alert"></div>
+    <button class="linkbtn" type="button" data-back>Cancel</button>
+  </form>
+</section>
+
+<div id="app" class="hidden">
+  <header>
+    <h1>Folquill Admin</h1>
+    <nav class="views" aria-label="Views"><button class="btn small" id="keysTab" type="button" aria-current="page">Keys</button><button class="btn small" id="secTab" type="button">Security <span class="badge hidden" id="secBadge"></span></button></nav>
+    <button class="btn primary" id="newBtn" type="button">New key</button>
+    <span class="who" id="who"></span>
+    <button class="btn small" id="outBtn" type="button">Sign out</button>
+  </header>
+  <div class="keysview" id="keysView">
+  <div class="stats" id="stats" aria-live="polite"></div>
+  <main>
+    <section class="listpane" aria-label="Keys">
+      <div class="tools">
+        <input id="q" type="search" placeholder="Search name, email, key, payment reference or notes" aria-label="Search keys">
+        <select id="st" aria-label="Filter by status"><option value="">All keys</option><option value="active">Active</option><option value="disabled">Turned off</option><option value="refunded">Refunded</option></select>
+      </div>
+      <div class="table"><table><thead><tr><th>Buyer</th><th>Key</th><th>Status</th><th>PCs</th><th>Created</th></tr></thead><tbody id="rows"></tbody></table><div class="empty hidden" id="empty">No keys yet. Click New key to make one.</div></div>
+      <div class="pager"><span id="count"></span><button class="btn small" id="prev" type="button">Previous</button><button class="btn small" id="next" type="button">Next</button></div>
+    </section>
+    <section class="detail" id="detail" aria-label="Key details"><div class="placeholder">Pick a key to see its PCs and history.</div></section>
+  </main>
+  </div>
+  <section class="secview hidden" id="secView" aria-label="Security">
+    <div class="alert hidden" id="secAlert" role="alert"></div>
+    <div class="stats" id="secStats"></div>
+    <div class="tools"><p>Every sign-in attempt and refused request from the last 30 days, newest first. Times are your PC's time.</p><button class="btn small" id="secReload" type="button">Refresh</button><button class="btn danger small" id="outAll" type="button">Sign out all devices</button></div>
+    <div class="table"><table><thead><tr><th>When</th><th>What happened</th><th>Email used</th><th>IP address</th><th>Browser</th></tr></thead><tbody id="secRows"></tbody></table><div class="empty hidden" id="secEmpty">Nothing logged yet.</div></div>
+  </section>
+</div>
+
+<dialog id="newDlg">
+  <form method="dialog" id="newForm">
+    <h2>New Pro key</h2>
+    <label for="nName">Buyer name</label><input id="nName" autocomplete="off">
+    <label for="nEmail">Email (optional)</label><input id="nEmail" type="email" autocomplete="off">
+    <div class="grid2">
+      <div><label for="nSource">Paid by</label><select id="nSource"><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option><option value="bank">Bank transfer</option><option value="gift">Free / gift</option><option value="manual">Other</option></select></div>
+      <div><label for="nDev">PCs allowed</label><input id="nDev" type="number" min="1" max="50" value="2"></div>
+    </div>
+    <label for="nRef">Payment reference (optional)</label><input id="nRef" placeholder="e.g. JazzCash transaction ID" autocomplete="off">
+    <label for="nNotes">Notes (optional)</label><textarea id="nNotes"></textarea>
+    <label for="nCount">How many keys</label><input id="nCount" type="number" min="1" max="50" value="1">
+    <div class="err" id="newErr" role="alert"></div>
+    <div class="actions"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="makeBtn" value="ok">Make key</button></div>
+  </form>
+</dialog>
+
+<dialog id="madeDlg">
+  <h2 id="madeTitle">Key ready</h2>
+  <p style="color:var(--soft);margin:6px 0 0">Send this message to the buyer (WhatsApp or email):</p>
+  <div class="msg" id="madeMsg"></div>
+  <div class="actions"><button class="btn" id="madeClose" type="button">Close</button><button class="btn primary" id="madeCopy" type="button">Copy message</button></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+if (top !== self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
+const CFG = window.FOLQUILL_ADMIN || {};
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (d) => d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const fmtT = (d) => d ? new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const SRC = { gumroad: 'Gumroad', jazzcash: 'JazzCash', easypaisa: 'Easypaisa', bank: 'Bank transfer', gift: 'Free / gift', manual: 'Other', other: 'Other' };
+const STATUS = { active: 'Active', disabled: 'Turned off', refunded: 'Refunded' };
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2600); }
+async function copy(t, what) { try { await navigator.clipboard.writeText(t); toast(what + ' copied'); } catch { prompt('Copy this:', t); } }
+
+/* ---------- sign-in session (kept only for this browser tab) ---------- */
+let S = JSON.parse(sessionStorage.getItem('fqa') || 'null');
+async function auth(grant, body) {
+  const r = await fetch(CFG.url + '/auth/v1/token?grant_type=' + grant, { method: 'POST', headers: { apikey: CFG.anonKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.msg || 'Sign-in failed');
+  S = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + (j.expires_in - 60) * 1000, email: j.user?.email || '' };
+  sessionStorage.setItem('fqa', JSON.stringify(S));
+}
+function setSession(s, email) {
+  S = { at: s.access_token, rt: s.refresh_token, exp: Date.now() + (s.expires_in - 60) * 1000, email };
+  sessionStorage.setItem('fqa', JSON.stringify(S));
+}
+async function aa(action, body) {
+  const r = await fetch(CFG.url + '/functions/v1/admin-auth', { method: 'POST', headers: { apikey: CFG.anonKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...body }) });
+  const j = await r.json().catch(() => ({ ok: false, message: 'The server sent an unreadable reply.' }));
+  if (!j.ok) { const e = new Error(j.message || 'Sign-in failed'); e.code = j.error; throw e; }
+  return j;
+}
+async function gt(method, path, token, body) {
+  const r = await fetch(CFG.url + '/auth/v1' + path, { method, headers: { apikey: CFG.anonKey, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.msg || j.message || j.error_description || 'Could not set up 2-step login');
+  return j;
+}
+async function api(action, data = {}) {
+  if (S && Date.now() > S.exp) { try { await auth('refresh_token', { refresh_token: S.rt }); } catch { return signOut('Please sign in again.'); } }
+  const r = await fetch(CFG.url + '/functions/v1/admin', { method: 'POST', headers: { apikey: CFG.anonKey, Authorization: 'Bearer ' + S.at, 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...data }) });
+  const j = await r.json().catch(() => ({ ok: false, message: 'The server sent an unreadable reply.' }));
+  if (r.status === 401) { signOut(j.message || 'Please sign in again.'); throw new Error(j.message || 'Please sign in again.'); }
+  if (!j.ok) throw new Error(j.message || 'Something went wrong');
+  return j;
+}
+let T = null; // signed in with the password only, waiting for the 6-digit code
+function showStep(id) { ['#loginForm', '#codeForm', '#setupForm'].forEach((f) => $(f).classList.toggle('hidden', f !== id)); const i = $(id).querySelector('input'); if (i) i.focus(); }
+function signOut(msg) {
+  S = null; T = null; sessionStorage.removeItem('fqa');
+  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); showStep('#loginForm');
+  $('#loginErr').textContent = msg || '';
+}
+document.querySelectorAll('[data-back]').forEach((b) => b.onclick = () => signOut());
+$('#loginForm').onsubmit = async (e) => {
+  e.preventDefault(); $('#loginErr').textContent = '';
+  if (!CFG.url || !CFG.anonKey) { $('#loginErr').textContent = 'config.js is missing the server address.'; return; }
+  try {
+    const email = $('#em').value.trim();
+    const j = await aa('login', { email, password: $('#pw').value });
+    $('#pw').value = '';
+    T = { ...j.session, email, factor: j.factor };
+    if (j.factor) { $('#code').value = ''; $('#codeErr').textContent = ''; showStep('#codeForm'); return; }
+    for (const id of j.unverified || []) { try { await gt('DELETE', '/factors/' + id, T.access_token); } catch {} }
+    const f = await gt('POST', '/factors', T.access_token, { factor_type: 'totp', friendly_name: 'Folquill admin ' + new Date().toISOString().slice(0, 16) });
+    T.factor = f.id;
+    const qr = f.totp.qr_code || '';
+    $('#qrImg').src = qr.startsWith('data:image/svg+xml;utf-8,') ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qr.slice(25)) : qr;
+    $('#secretTxt').textContent = f.totp.secret;
+    $('#setupCode').value = ''; $('#setupErr').textContent = ''; showStep('#setupForm');
+  } catch (err) { $('#loginErr').textContent = err.message; }
+};
+async function finishCode(input, errEl, setup) {
+  errEl.textContent = '';
+  try {
+    const j = await aa('mfa_verify', { access_token: T.access_token, factor_id: T.factor, code: input.value, setup });
+    setSession(j.session, T.email); T = null; input.value = ''; await start();
+  } catch (err) {
+    input.value = ''; input.focus();
+    if (err.code === 'expired') return signOut(err.message);
+    errEl.textContent = err.message;
+  }
+}
+$('#codeForm').onsubmit = (e) => { e.preventDefault(); finishCode($('#code'), $('#codeErr'), false); };
+$('#setupForm').onsubmit = (e) => { e.preventDefault(); finishCode($('#setupCode'), $('#setupErr'), true); };
+
+// sign out after 30 minutes without using the page
+let lastUse = Date.now();
+['pointerdown', 'keydown'].forEach((t) => addEventListener(t, () => { lastUse = Date.now(); }, { passive: true }));
+setInterval(() => { if (S && Date.now() - lastUse > 30 * 60_000) signOut('Signed out after 30 minutes without activity.'); }, 30_000);
+$('#outBtn').onclick = () => signOut();
+
+/* ---------- dashboard ---------- */
+const L = { page: 0, total: 0, rows: [], sel: null };
+async function start() {
+  try { await api('stats'); } catch (err) { return signOut(err.message); }
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#who').textContent = S.email;
+  showView('keys'); loadStats(); loadList(); loadSecurity(true);
+}
+
+/* ---------- security log ---------- */
+function showView(v) {
+  $('#keysView').classList.toggle('hidden', v !== 'keys'); $('#secView').classList.toggle('hidden', v !== 'sec');
+  $('#newBtn').classList.toggle('hidden', v !== 'keys');
+  $('#keysTab').toggleAttribute('aria-current', v === 'keys'); $('#secTab').toggleAttribute('aria-current', v === 'sec');
+  if (v === 'keys') $('#keysTab').setAttribute('aria-current', 'page'); else $('#secTab').setAttribute('aria-current', 'page');
+}
+$('#keysTab').onclick = () => showView('keys');
+$('#secTab').onclick = () => { showView('sec'); loadSecurity(); };
+$('#secReload').onclick = () => loadSecurity();
+$('#outAll').onclick = async () => {
+  if (!confirm('Sign out the admin account everywhere, including this browser? Use this if you think someone else got in.')) return;
+  try { await api('signout_all'); } catch {}
+  signOut('Signed out on all devices.');
+};
+const BAD = ['login_fail', 'mfa_fail', 'login_blocked', 'mfa_blocked', 'api_denied'];
+function secText(e) {
+  const x = e.detail || {};
+  switch (e.kind) {
+    case 'login_fail': return x.reason === 'not_admin' ? 'Sign-in refused: not the admin email' : 'Wrong password';
+    case 'login_password_ok': return 'Password correct, asked for the 6-digit code';
+    case 'login_blocked': return 'Locked out after too many failed tries';
+    case 'mfa_ok': return 'Signed in';
+    case 'mfa_enrolled': return 'Set up 2-step login and signed in';
+    case 'mfa_fail': return x.reason === 'wrong_code' ? 'Wrong 6-digit code' : 'Code step refused (sign-in expired or faked)';
+    case 'mfa_blocked': return 'Locked out after too many wrong codes';
+    case 'signout_all': return 'Signed out all devices';
+    case 'api_denied': return ({ no_login: 'Request without a login refused', bad_login: 'Request with a fake or expired login refused', not_admin: 'Request from a non-admin account refused', no_2step: 'Request that skipped the 6-digit code refused' })[x.reason] || 'Request refused';
+    default: return e.kind;
+  }
+}
+function browserOf(ua) {
+  if (!ua) return 'Unknown';
+  if (!/Mozilla/.test(ua)) return 'Script or tool (' + ua.split(/[\s/]/)[0].slice(0, 20) + ')';
+  const b = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+  const o = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
+  return b + (o ? ' on ' + o : '');
+}
+async function loadSecurity(quiet) {
+  let j; try { j = await api('security'); } catch (err) { if (!quiet) toast(err.message); return; }
+  const s = j.summary;
+  const n = s.failed_since_previous;
+  $('#secBadge').textContent = n > 99 ? '99+' : n; $('#secBadge').classList.toggle('hidden', !n);
+  const a = $('#secAlert'); a.classList.remove('hidden'); a.classList.toggle('calm', !n);
+  a.textContent = n ? `${n} failed or refused attempt${n === 1 ? '' : 's'} since your previous sign-in${s.previous_signin ? ' (' + fmtT(s.previous_signin) + ')' : ''}. If none of them were you, nobody got in: the server refused them all. If you see "Password correct" lines that weren't you, change your password in Supabase.`
+    : `No failed attempts since your previous sign-in${s.previous_signin ? ' (' + fmtT(s.previous_signin) + ')' : ''}.`;
+  if (quiet && n) toast(`${n} failed sign-in attempt${n === 1 ? '' : 's'} since your last visit: see Security`);
+  const items = [[s.failed_24h, 'failed in 24 hours'], [s.failed_7d, 'failed in 7 days'], [s.lockouts_7d, 'lockouts in 7 days'], [s.networks_7d, 'IP addresses with failures (7 days)'], [s.signins_30d, 'your sign-ins (30 days)']];
+  $('#secStats').innerHTML = items.map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
+  $('#secRows').innerHTML = j.events.map((e) => `<tr class="${BAD.includes(e.kind) ? 'bad' : ''}">
+    <td>${fmtT(e.at)}</td><td>${esc(secText(e))}</td><td>${esc(e.email || '')}</td>
+    <td class="key">${esc(e.ip || 'unknown')}${e.country ? ' · ' + esc(e.country) : ''}</td>
+    <td title="${esc(e.user_agent || '')}">${esc(browserOf(e.user_agent))}</td></tr>`).join('');
+  $('#secEmpty').classList.toggle('hidden', j.events.length > 0);
+}
+async function loadStats() {
+  const { stats: s } = await api('stats');
+  const items = [[s.active, 'active keys'], [s.devices, 'PCs using Pro'], [s.seen30, 'PCs seen in 30 days'], [s.last30, 'new keys in 30 days'], [s.gumroad, 'from Gumroad'], [s.disabled, 'turned off'], [s.refunded, 'refunded']];
+  $('#stats').innerHTML = items.map(([n, t]) => `<div class="stat"><b>${n}</b><span>${t}</span></div>`).join('');
+}
+async function loadList() {
+  try {
+    const j = await api('list', { search: $('#q').value, status: $('#st').value, page: L.page });
+    L.rows = j.rows; L.total = j.total;
+    $('#rows').innerHTML = j.rows.map((r) => `<tr data-id="${r.id}" class="${r.id === L.sel ? 'sel' : ''}" tabindex="0">
+      <td>${esc(r.name) || '<span class="sub">No name</span>'}<div class="sub">${esc(r.email)}</div></td>
+      <td class="key">${esc(r.key)}<div class="sub">${esc(SRC[r.source] || r.source)}</div></td>
+      <td><span class="pill ${r.status}">${STATUS[r.status]}</span></td>
+      <td>${r.devices} / ${r.max_devices}</td>
+      <td>${fmt(r.created_at)}</td></tr>`).join('');
+    $('#empty').classList.toggle('hidden', j.rows.length > 0);
+    const from = j.total ? j.page * j.size + 1 : 0, to = j.page * j.size + j.rows.length;
+    $('#count').textContent = j.total ? `${from}–${to} of ${j.total}` : '';
+    $('#prev').disabled = j.page === 0; $('#next').disabled = to >= j.total;
+  } catch (err) { toast(err.message); }
+}
+$('#rows').onclick = (e) => { const tr = e.target.closest('tr'); if (tr) openKey(tr.dataset.id); };
+$('#rows').onkeydown = (e) => { if (e.key === 'Enter') { const tr = e.target.closest('tr'); if (tr) openKey(tr.dataset.id); } };
+let qt; $('#q').oninput = () => { clearTimeout(qt); qt = setTimeout(() => { L.page = 0; loadList(); }, 250); };
+$('#st').onchange = () => { L.page = 0; loadList(); };
+$('#prev').onclick = () => { L.page--; loadList(); };
+$('#next').onclick = () => { L.page++; loadList(); };
+
+function buyerMessage(l) {
+  return `Hi${l.name ? ' ' + l.name : ''}, thank you for buying Folquill Pro!\n\nYour Pro key:\n${l.key}\n\nTo turn on Pro: open Folquill, go to the Smart tab, click Folquill Pro, then "I have a key" and paste the key. It needs the internet once to activate, then works offline. You can use it on up to ${l.max_devices} PC${l.max_devices === 1 ? '' : 's'}.`;
+}
+
+async function openKey(id) {
+  L.sel = id; document.querySelectorAll('#rows tr').forEach((tr) => tr.classList.toggle('sel', tr.dataset.id === id));
+  const d = $('#detail'); d.innerHTML = '<div class="placeholder">Loading…</div>';
+  let j; try { j = await api('get', { id }); } catch (err) { d.innerHTML = `<div class="placeholder">${esc(err.message)}</div>`; return; }
+  const l = j.licence, live = j.activations.filter((a) => !a.deactivated_at);
+  d.innerHTML = `
+    <h2>${esc(l.name) || 'No name'}</h2>
+    <div class="sub" style="color:var(--soft)">${esc(l.email) || 'No email'} · ${esc(SRC[l.source] || l.source)}${l.order_ref ? ' · ' + esc(l.order_ref) : ''} · made ${fmt(l.created_at)}</div>
+    <div class="keybox"><span class="key">${esc(l.key)}</span><button class="btn small" id="cKey" type="button">Copy key</button></div>
+    <div class="row">
+      <span class="pill ${l.status}" style="align-self:center">${STATUS[l.status]}</span>
+      ${l.status === 'active' ? '<button class="btn small" id="off" type="button">Turn off</button>' : '<button class="btn small" id="on" type="button">Turn back on</button>'}
+      ${l.status !== 'refunded' ? '<button class="btn small" id="ref" type="button">Mark refunded</button>' : ''}
+      <button class="btn small" id="cMsg" type="button">Copy buyer message</button>
+    </div>
+    <h3>PCs (${live.length} of ${l.max_devices} used)</h3>
+    <div id="devs">${j.activations.length ? j.activations.map((a) => `<div class="dev ${a.deactivated_at ? 'off' : ''}"><div>${esc(a.device_name || 'PC')}<div class="sub">${a.deactivated_at ? 'Removed ' + fmt(a.deactivated_at) : 'Last seen ' + fmtT(a.last_seen)}${a.app_version ? ' · v' + esc(a.app_version) : ''}</div></div>${a.deactivated_at ? '' : `<button class="btn small" data-dev="${a.id}" type="button">Remove PC</button>`}</div>`).join('') : '<div class="sub" style="color:var(--soft)">Not activated on any PC yet.</div>'}</div>
+    <h3>Edit</h3>
+    <div class="grid2"><div><label for="eName">Name</label><input id="eName" value="${esc(l.name)}"></div><div><label for="eEmail">Email</label><input id="eEmail" value="${esc(l.email)}"></div></div>
+    <div class="grid2"><div><label for="eDev">PCs allowed</label><input id="eDev" type="number" min="0" max="50" value="${l.max_devices}"></div><div><label for="eRef">Payment reference</label><input id="eRef" value="${esc(l.order_ref || '')}"></div></div>
+    <label for="eNotes">Notes</label><textarea id="eNotes">${esc(l.notes)}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn primary small" id="save" type="button">Save changes</button><button class="btn danger small" id="del" type="button" style="margin-left:auto">Delete key</button></div>
+    <h3>History</h3>
+    ${j.events.map((e) => `<div class="ev"><time>${fmtT(e.at)}</time><span>${esc(evText(e))}</span></div>`).join('') || '<div class="sub" style="color:var(--soft)">Nothing yet.</div>'}`;
+  const act = async (fn, msg) => { try { await fn(); toast(msg); await openKey(id); loadList(); loadStats(); } catch (err) { toast(err.message); } };
+  $('#cKey').onclick = () => copy(l.key, 'Key');
+  $('#cMsg').onclick = () => copy(buyerMessage(l), 'Message');
+  if ($('#off')) $('#off').onclick = () => confirm('Turn off this key? Pro stops on its PCs the next time they check in (within 90 days, usually within a few days).') && act(() => api('update', { id, status: 'disabled' }), 'Key turned off');
+  if ($('#on')) $('#on').onclick = () => act(() => api('update', { id, status: 'active' }), 'Key turned back on');
+  if ($('#ref')) $('#ref').onclick = () => confirm('Mark this key as refunded? It stops unlocking Pro.') && act(() => api('update', { id, status: 'refunded' }), 'Marked refunded');
+  d.querySelectorAll('[data-dev]').forEach((b) => b.onclick = () => confirm('Remove this PC from the key? That frees a slot. Pro stops on that PC at its next check-in.') && act(() => api('remove_device', { activation_id: b.dataset.dev }), 'PC removed'));
+  $('#save').onclick = () => act(() => api('update', { id, name: $('#eName').value, email: $('#eEmail').value, max_devices: $('#eDev').value, order_ref: $('#eRef').value, notes: $('#eNotes').value }), 'Saved');
+  $('#del').onclick = () => confirm('Delete this key permanently? This cannot be undone. To stop a real buyer\'s key, use Turn off instead.') &&
+    act(async () => { await api('delete', { id }); L.sel = null; d.innerHTML = '<div class="placeholder">Key deleted.</div>'; }, 'Key deleted').then(() => { if (!L.sel) $('#detail').innerHTML = '<div class="placeholder">Key deleted.</div>'; });
+}
+function evText(e) {
+  const x = e.detail || {};
+  const who = x.by ? ' by ' + x.by : '';
+  switch (e.kind) {
+    case 'created': return 'Key made (' + (SRC[x.source] || x.source || 'manual') + ')' + who;
+    case 'activated': return 'Activated on ' + (x.device || 'a PC') + (x.version ? ' (v' + x.version + ')' : '');
+    case 'deactivated': return 'Removed from ' + (x.device || 'a PC') + (x.by === 'user' ? ' by the buyer' : who);
+    case 'device_limit': return 'Refused on ' + (x.device || 'a PC') + ': all PC slots in use';
+    case 'blocked': return 'Refused (' + (x.reason || x.status || 'blocked') + ')' + (x.device ? ' on ' + x.device : '');
+    case 'refunded': return 'Refund noticed' + (x.via ? ' via ' + x.via : '');
+    case 'edited': { const f = Object.keys(x).filter((k) => k !== 'by'); return 'Edited ' + f.map((k) => k === 'status' ? 'status → ' + (STATUS[x.status] || x.status) : k.replace('_', ' ')).join(', ') + who; }
+    default: return e.kind;
+  }
+}
+
+/* ---------- new key ---------- */
+$('#newBtn').onclick = () => { $('#newForm').reset(); $('#newErr').textContent = ''; $('#newDlg').showModal(); $('#nName').focus(); };
+$('#newForm').onsubmit = async (e) => {
+  if (e.submitter && e.submitter.value === 'cancel') return;
+  e.preventDefault(); $('#newErr').textContent = ''; $('#makeBtn').disabled = true;
+  try {
+    const j = await api('create', { name: $('#nName').value, email: $('#nEmail').value, source: $('#nSource').value, max_devices: $('#nDev').value, order_ref: $('#nRef').value, notes: $('#nNotes').value, count: $('#nCount').value });
+    $('#newDlg').close();
+    const ls = j.licences;
+    $('#madeTitle').textContent = ls.length === 1 ? 'Key ready' : ls.length + ' keys ready';
+    $('#madeMsg').textContent = ls.length === 1 ? buyerMessage(ls[0]) : ls.map((l) => l.key).join('\n');
+    $('#madeDlg').showModal();
+    L.page = 0; loadList(); loadStats(); if (ls.length === 1) openKey(ls[0].id);
+  } catch (err) { $('#newErr').textContent = err.message; }
+  finally { $('#makeBtn').disabled = false; }
+};
+$('#madeCopy').onclick = () => copy($('#madeMsg').textContent, 'Message');
+$('#madeClose').onclick = () => $('#madeDlg').close();
+
+if (S) start();
+</script>
+</body>
+</html>
