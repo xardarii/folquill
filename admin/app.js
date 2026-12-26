@@ -128,6 +128,13 @@ async function start() {
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#who').textContent = S.email;
   showView('keys'); loadStats(); loadList(); loadSecurity(true);
 }
+// keep the key list current: new Gumroad buyers appear when they activate, without a reload
+function liveRefresh() {
+  if (!S || document.hidden || $('#app').classList.contains('hidden')) return;
+  loadStats().catch(() => {}); loadList();
+}
+document.addEventListener('visibilitychange', liveRefresh);
+setInterval(liveRefresh, 60_000);
 const figs = (items) => items.map(([v, t, cls], i) => `<div class="fig ${i === 0 ? 'lead' : ''} ${cls || ''}"><b>${v ?? 0}</b><span>${t}</span></div>`).join('');
 
 /* ---------- security log ---------- */
