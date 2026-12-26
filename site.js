@@ -1,7 +1,7 @@
 /* Folquill website settings. Change these two lines, then commit and push. */
 const SITE = {
   // Your support email. Required before selling: buyers need it for refunds and privacy requests.
-  SUPPORT_EMAIL: '',
+  SUPPORT_EMAIL: 'wagma.support@gmail.com',
   // Your checkout link (Gumroad). The Buy button turns on when this is filled in.
   BUY_URL: 'https://shshmirr.gumroad.com/l/brmip',
   DOWNLOAD_URL: 'https://github.com/xardarii/folquill/releases/latest/download/Folquill.zip',
