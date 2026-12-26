@@ -2,7 +2,7 @@
 
 **The private, offline PDF editor for Windows.**
 
-Edit the real text of any PDF in its original font, sign, fill forms, read scans with OCR in 14 languages, merge and organise pages, and black out personal details. Everything happens on your own computer. Nothing is uploaded, and there is no account.
+Edit the real text of a PDF in its original font, sign, fill forms, read scans with OCR in 14 languages, merge and organise pages, and black out personal details. Your files are opened, edited and saved on your own computer and are never uploaded. There is no account. Everything works offline except voice typing (Pro), which asks first and then uses an online speech service.
 
 **Website and download: https://xardarii.github.io/folquill**
 
@@ -24,16 +24,23 @@ If Windows shows "Windows protected your PC", click **More info**, then **Run an
 | Smart Redact (finds and hides personal details automatically) | | Yes |
 | Smart Fill (fills forms with your saved details) | | Yes |
 | Voice typing and text prediction | | Yes |
-| Price | Free forever | One-time payment, no subscription |
+| Price | Free, no time limit | One-time payment, no subscription |
 
 See [pricing](https://xardarii.github.io/folquill/#pricing).
 
 ## Help and feedback
 
-Open an [issue](https://github.com/xardarii/folquill/issues) to report a problem or ask for a feature.
+Open an [issue](https://github.com/xardarii/folquill/issues) to report a problem or ask for a feature. Please don't post licence keys or personal details in issues.
 
 ## Licence
 
-Folquill is proprietary software. This repository holds the website and release downloads only; the source code is not published. See [terms](https://xardarii.github.io/folquill/terms.html).
+Folquill is proprietary software. This repository holds the website and release downloads only; the source code is not published.
+
+- [Terms and licence](https://xardarii.github.io/folquill/terms.html)
+- [Privacy policy](https://xardarii.github.io/folquill/privacy.html)
+- [Refund policy](https://xardarii.github.io/folquill/refunds.html)
+- [Credits and open-source licences](https://xardarii.github.io/folquill/credits.html)
+
+Seller: shshmirr, an individual developer based in Pakistan.
 
 © 2026 shshmirr. All rights reserved. Made by shshmirr w/ love.

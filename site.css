@@ -1,0 +1,94 @@
+/* Fonts are hosted on this site (no requests to Google). Licences: fonts/OFL-*.txt */
+@font-face{font-family:'Cabin';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/cabin.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-italic.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-serif.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/inter.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/manrope.woff2) format('woff2')}
+
+:root{
+  --violet:#7b39fc; --violet-hi:#8d55fd; --plum:#2b2344; --plum-hi:#3a3059;
+  --night:#140f24; --night-2:#1b1530; --paper:#f3f0fa; --ink:#1d1a2b; --ink-soft:#544e68;
+  --serif:'Instrument Serif',Georgia,serif; --ui:'Manrope','Segoe UI',system-ui,sans-serif;
+  --tag:'Cabin','Segoe UI',system-ui,sans-serif; --body:'Inter','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+body{margin:0;background:var(--night);color:#fff;font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid #b48cff;outline-offset:3px;border-radius:6px}
+.studio :focus-visible,.pricing :focus-visible,.legal :focus-visible{outline-color:var(--violet)}
+img{max-width:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:#fff;color:var(--ink);padding:10px 16px;border-radius:8px;font:600 14px var(--ui);text-decoration:none}
+.skip:focus{top:12px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* nav */
+.nav{position:relative;z-index:20;display:flex;align-items:center;gap:40px;padding:16px 24px}
+@media (min-width:1100px){.nav{padding:16px 120px}}
+.brand{display:inline-flex;align-items:center;gap:10px;font:700 19px/1 var(--ui);text-decoration:none;color:#fff;letter-spacing:-.01em}
+.nav-links{display:flex;gap:28px;list-style:none;margin:0;padding:0}
+.nav-links a{font:500 14px/1 var(--ui);text-decoration:none;color:#fff}
+.nav-links a:hover{opacity:.8}
+.nav-actions{margin-left:auto;display:flex;gap:10px}
+.menu-btn{display:none;margin-left:auto;width:44px;height:44px;border:0;background:transparent;color:#fff;cursor:pointer;border-radius:8px}
+.menu-btn svg{width:26px;height:26px}
+.mobile-menu{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;gap:8px;padding:84px 28px 28px}
+.mobile-menu[hidden]{display:none}
+.mobile-menu a:not(.btn){font:400 40px/1.25 var(--serif);color:#fff;text-decoration:none;padding:6px 0}
+.mobile-menu .btn{margin-top:20px;justify-content:center}
+.menu-close{display:block;position:absolute;top:16px;right:20px}
+@media (max-width:860px){.nav-links,.nav-actions{display:none}.menu-btn{display:block}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;font:500 16px/1 var(--tag);text-decoration:none;border-radius:10px;border:1px solid transparent;padding:14px 22px;cursor:pointer;transition:background .15s}
+.btn svg{width:18px;height:18px}
+.btn-sm{font:600 14px/1 var(--ui);border-radius:8px;padding:11px 16px}
+.btn-lg{padding:17px 26px}
+.btn-violet{background:var(--violet);color:#fafafa;box-shadow:0 8px 22px -10px rgba(123,57,252,.9)}
+.btn-violet:hover{background:var(--violet-hi)}
+.btn-plum{background:var(--plum);color:#f6f7f9}
+.btn-plum:hover{background:var(--plum-hi)}
+.btn-light{background:#fff;color:#171717;border-color:#d4d4d4}
+.btn-light:hover{background:#f1effa}
+.btn-ghost{background:transparent;color:var(--ink);border-color:#c9c1e0}
+.btn-ghost:hover{background:#ece8f7}
+.btn[aria-disabled=true]{cursor:not-allowed;opacity:.9;box-shadow:none}
+
+/* sections */
+.band{padding:104px 0}
+.band + .band{border-top:1px solid rgba(164,132,215,.18)}
+.band h2{margin:0;font:400 clamp(36px,4.4vw,56px)/1.08 var(--serif);letter-spacing:-.005em;max-width:20ch}
+.lead{margin:16px 0 0;max-width:62ch;font:400 18px/1.6 var(--body);color:rgba(255,255,255,.78)}
+.fine-dark{margin:20px 0 0;max-width:72ch;font:400 14px/1.6 var(--body);color:rgba(255,255,255,.72)}
+.fine-dark a,.lead a{color:#d6c2ff}
+
+/* footer */
+.footer{background:#0f0b1c;border-top:1px solid rgba(164,132,215,.2);padding:56px 0 40px;color:rgba(255,255,255,.8);font:400 15px/1.7 var(--body)}
+.footer-grid{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:32px}
+.footer p{margin:12px 0 0}
+.footer a{color:#fff}
+.foot-h{margin:0;font:600 13px/1.4 var(--ui);color:#cbbcf0}
+.foot-links{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px}
+.heart{width:14px;height:14px;color:#f06ed2;vertical-align:-2px}
+.foot-small{margin-top:40px;padding-top:20px;border-top:1px solid rgba(164,132,215,.15);font-size:13px;color:rgba(255,255,255,.66)}
+@media (max-width:760px){.footer-grid{grid-template-columns:1fr}}
+
+/* legal pages */
+.legal{background:var(--paper);color:var(--ink)}
+.legal .top{background:var(--night)}
+.legal main{max-width:760px;margin:0 auto;padding:56px 24px 96px}
+.legal h1{margin:0;font:400 clamp(40px,6vw,60px)/1.05 var(--serif)}
+.legal .updated{margin:10px 0 0;color:var(--ink-soft);font-size:15px}
+.legal h2{margin:44px 0 10px;font:400 30px/1.15 var(--serif)}
+.legal h3{margin:26px 0 6px;font:700 17px/1.4 var(--ui)}
+.legal p,.legal li{font:400 16.5px/1.7 var(--body)}
+.legal li{margin:6px 0}
+.legal main a{color:#5b22d6}
+.legal .summary{margin-top:28px;background:#fff;border:1px solid #ddd6ee;border-radius:14px;padding:6px 24px 12px}
+.legal table{width:100%;border-collapse:collapse;margin:14px 0;font:400 15px/1.55 var(--body)}
+.legal th,.legal td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #ddd6ee}
+.legal th{font:700 14px/1.4 var(--ui);background:#ebe6f7}
+.legal .table-wrap{overflow-x:auto}
+.legal-nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:28px;font:500 14px/1.5 var(--ui)}
