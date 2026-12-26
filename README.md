@@ -8,7 +8,7 @@ Edit the real text of a PDF in its original font, sign, fill forms, read scans w
 
 ## Download
 
-Download [FolquillSetup.exe](https://github.com/xardarii/folquill/releases/latest/download/FolquillSetup.exe), open it and click **Install**. No admin password is needed. Prefer a .zip? Get `Folquill.zip` from [Releases](https://github.com/xardarii/folquill/releases/latest), extract it and double-click **Install Folquill.cmd**. Windows 10 and 11.
+Download [FolquillSetup.exe](https://github.com/xardarii/folquill/releases/latest/download/FolquillSetup.exe), open it and click **Install**. Prefer a .zip? Get `Folquill.zip` from [Releases](https://github.com/xardarii/folquill/releases/latest), extract it and double-click **Install Folquill.cmd**. Windows 10 and 11.
 
 If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**.
 

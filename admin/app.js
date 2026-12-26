@@ -230,7 +230,7 @@ $('#next').onclick = () => { L.page++; loadList(); };
 const DL_SETUP = 'https://github.com/xardarii/folquill/releases/latest/download/FolquillSetup.exe';
 const DL_ZIP = 'https://github.com/xardarii/folquill/releases/latest/download/Folquill.zip';
 function buyerMessage(l) {
-  return `Hi${l.name ? ' ' + l.name : ''}, here is your Folquill Pro key:\n${l.key}\n\n1. Download Folquill for Windows (free, no admin password needed):\nInstaller: ${DL_SETUP}\nOr .zip: ${DL_ZIP}\n\n2. Open Folquill, click Pro in the top right, then "I have a key", and paste the key while you're online.\n\nQuestions? Email wagma.support@gmail.com`;
+  return `Hi${l.name ? ' ' + l.name : ''}, here is your Folquill Pro key:\n${l.key}\n\n1. Download Folquill for Windows (free):\nInstaller: ${DL_SETUP}\nOr .zip: ${DL_ZIP}\n\n2. Open Folquill, click Pro in the top right, then "I have a key", and paste the key while you're online.\n\nQuestions? Email wagma.support@gmail.com`;
 }
 
 async function openKey(id) {
