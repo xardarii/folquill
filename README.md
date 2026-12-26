@@ -2,7 +2,7 @@
 
 **The private, offline PDF editor for Windows.**
 
-Edit the real text of a PDF in its original font, sign, fill forms, read scans with OCR in 14 languages, merge and organise pages, and black out personal details. Your files are opened, edited and saved on your own computer and are never uploaded. There is no account. Everything works offline except voice typing (Pro), which asks first and then uses an online speech service.
+Edit the real text of a PDF in its original font, sign, fill forms, read scans with OCR in 14 languages, merge and organise pages, and black out personal details. Your files are opened, edited and saved on your own computer and are never uploaded. There is no account. Everything works offline except two things that ask first: voice typing (Pro), which uses an online speech service, and the optional update check, which asks GitHub whether a new version is out.
 
 **Website and download: https://xardarii.github.io/folquill**
 

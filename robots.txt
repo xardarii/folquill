@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://xardarii.github.io/folquill/sitemap.xml
