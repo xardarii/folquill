@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src data:; connect-src https://xdswdteddebujjrdvxwk.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src data: https://xardarii.github.io; connect-src https://xdswdteddebujjrdvxwk.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Folquill Admin</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0b12'/%3E%3Cpath d='M18.5 14h12v15c0 8-2.8 16-6 24.5-3.2-8.5-6-16.5-6-24.5z' fill='%23fff'/%3E%3Crect x='18.5' y='11' width='26.5' height='6.6' rx='3.3' fill='%23fff'/%3E%3Crect x='28.5' y='23.4' width='12.5' height='5.6' rx='2.8' fill='%23fff'/%3E%3C/svg%3E">
 <script src="config.js"></script>
@@ -261,6 +261,15 @@ dialog .note{font-size:12.5px;color:var(--faint);margin:12px 0 0}
 .results .code{font-family:var(--mono);font-size:12px;color:var(--soft)}
 @media (max-width:1250px){.mailgrid{grid-template-columns:1fr}.compose{max-width:640px}}
 
+.lblrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.lblrow label{margin-top:14px}
+.linkbtn{background:none;border:0;padding:0;color:var(--soft);font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.linkbtn:hover{color:var(--text)}
+dialog.wide{width:min(640px,calc(100vw - 32px));max-width:none}
+.preview{background:#f5f4f7;border-radius:12px;padding:18px;max-height:52vh;overflow:auto;margin-top:12px}
+.preview table{width:auto}.preview td,.preview td:first-child{padding:0;border:0;background:none}
+#pvSubj b{color:var(--text);font-weight:600}
+
 /* security log extras */
 .sectools{padding-top:0}
 tr.unread td{background:rgba(240,110,210,.05)}
@@ -408,21 +417,23 @@ dialog p.lede{color:var(--soft);margin:6px 0 0}
           </div>
           <div id="mDiscOpts" class="hidden">
             <div class="seg small" role="radiogroup" aria-label="Which code">
-              <label><input type="radio" name="dm" value="new" checked><span>New code for each person</span></label>
+              <label><input type="radio" name="dm" value="new" checked><span>Make a new code</span></label>
               <label><input type="radio" name="dm" value="existing"><span>An existing code</span></label>
             </div>
             <div id="dmNew" class="grid2">
               <div><label for="mDk">Discount</label><select id="mDk"><option value="percent">Percent off</option><option value="cents">Dollars off</option></select></div>
               <div><label for="mDa">Amount</label><input id="mDa" type="number" min="1" step="1" placeholder="20"></div>
             </div>
-            <p class="hint" id="dmNewHint">Each person gets their own code that works once, so a forwarded email can't be reused.</p>
+            <label for="mDn">Code name <span class="opt">optional</span></label><input id="mDn" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Leave blank to make one for each person">
+            <p class="hint" id="dmNewHint"></p>
             <div id="dmOld" class="hidden"><label for="mDc">Code</label><select id="mDc"><option value="">Loading codes…</option></select></div>
           </div>
-          <label for="mSubj">Subject <span class="opt">optional</span></label><input id="mSubj" autocomplete="off" maxlength="150">
-          <label for="mMsg">Message <span class="opt">optional</span></label><textarea id="mMsg" rows="3" maxlength="1500" placeholder="Replaces the standard opening line."></textarea>
+          <div class="lblrow"><label for="mSubj">Subject</label><button class="linkbtn" id="mReset" type="button">Reset to template</button></div><input id="mSubj" autocomplete="off" maxlength="150">
+          <label for="mMsg">Message</label><textarea id="mMsg" rows="6" maxlength="1500"></textarea>
+          <p class="hint">{name}, {code}, {discount} and {devices} are filled in for each person. The code, buttons and the Wagma Studios signature are added below your message.</p>
           <label for="mCamp">Campaign <span class="opt">optional, for your records</span></label><input id="mCamp" autocomplete="off" maxlength="80" placeholder="e.g. Eid offer">
           <div class="err" id="mailErr" role="alert"></div>
-          <div class="compose-foot"><span id="mSummary" class="hint"></span><button class="btn primary" id="mGo" type="submit"><svg><use href="#i-send"/></svg><span>Send</span></button></div>
+          <div class="compose-foot"><span id="mSummary" class="hint"></span><button class="btn" id="mPrev2" type="button">Preview</button><button class="btn primary" id="mGo" type="submit"><svg><use href="#i-send"/></svg><span>Send</span></button></div>
         </form>
         <section class="card history" aria-label="Sent emails">
           <div class="card-top"><h2 class="card-h">Sent</h2><div class="search"><svg><use href="#i-search"/></svg><input id="mq" type="search" placeholder="Search email, code, key or campaign" aria-label="Search sent emails"></div></div>
@@ -490,6 +501,14 @@ dialog p.lede{color:var(--soft);margin:6px 0 0}
     <div class="err" id="giftErr" role="alert"></div>
     <div class="actions"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="giftGo" value="ok"><svg><use href="#i-mail"/></svg><span>Send key</span></button></div>
   </form>
+</dialog>
+
+<dialog id="previewDlg" class="wide">
+  <h2>Preview</h2>
+  <p class="lede" id="pvSubj"></p>
+  <div class="preview" id="pvBody"></div>
+  <p class="note">This is how the first person on the list gets it. Real codes are made when you press Send.</p>
+  <div class="actions"><button class="btn primary" id="pvClose" type="button">Close</button></div>
 </dialog>
 
 <dialog id="sentDlg">

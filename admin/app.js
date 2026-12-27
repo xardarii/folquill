@@ -474,19 +474,47 @@ function mUpdate() {
   $('#mKeyOpts').classList.toggle('hidden', !key); $('#mDiscOpts').classList.toggle('hidden', key);
   $('#dmNew').classList.toggle('hidden', !fresh); $('#dmNewHint').classList.toggle('hidden', !fresh); $('#dmOld').classList.toggle('hidden', fresh);
   $('#mName').disabled = list.length > 1; if (list.length > 1) $('#mName').value = '';
+  $('#dmNewHint').textContent = $('#mDn').value.trim() ? 'Everyone on the list gets this same code. It works once per person on the list.' : "Each person gets their own code that works once, so a forwarded email can't be reused.";
   $('#mCount').textContent = bad.length ? `Check ${bad.length === 1 ? 'this address' : 'these addresses'}: ${bad.slice(0, 3).join(', ')}` : list.length ? `${list.length} ${list.length === 1 ? 'person' : 'people'}. Up to ${M.limits.batch} at a time.` : `Up to ${M.limits.batch} people at a time.`;
   $('#mCount').style.color = bad.length ? 'var(--bad)' : '';
   const n = list.length - bad.length;
   let what = '';
   if (n) {
     if (key) what = n === 1 ? 'Makes 1 Pro key and emails it.' : `Makes ${n} Pro keys, one for each person.`;
-    else if (fresh) { const a = Number($('#mDa').value); const off = a > 0 ? ($('#mDk').value === 'cents' ? '$' + a : a + '%') + ' off' : 'a discount'; what = n === 1 ? `Makes 1 single-use code for ${off}.` : `Makes ${n} single-use codes for ${off}, one for each person.`; }
+    else if (fresh) { const a = Number($('#mDa').value), own = $('#mDn').value.trim(); const off = a > 0 ? ($('#mDk').value === 'cents' ? '$' + a : a + '%') + ' off' : 'a discount'; what = own ? `Makes the code ${own} for ${off}, usable ${n === 1 ? 'once' : n + ' times'}.` : n === 1 ? `Makes 1 single-use code for ${off}.` : `Makes ${n} single-use codes for ${off}, one for each person.`; }
     else what = $('#mDc').value ? `Sends ${$('#mDc').value} to ${n === 1 ? '1 person' : n + ' people'}.` : 'Pick a code.';
   }
   $('#mSummary').textContent = what;
   $('#mGo').querySelector('span').textContent = n > 1 ? `Send ${n} emails` : 'Send';
 }
 ['input', 'change'].forEach((t) => $('#mailForm').addEventListener(t, mUpdate));
+// templates: each kind keeps its own subject and message while you switch back and forth
+const TPL_FALLBACK = { key: { subject: 'Your Folquill Pro key', message: "Here's your Folquill Pro key. It unlocks every Pro tool on up to {devices}." }, discount: { subject: '{discount} Folquill Pro, from Wagma Studios', message: "Here's {discount} Folquill Pro. Use the code {code} at checkout." } };
+const DRAFT = { key: null, discount: null }; let draftKind = null;
+const tpl = (k) => (SETUP.templates || TPL_FALLBACK)[k];
+function loadDraft(k) {
+  if (draftKind) DRAFT[draftKind] = { subject: $('#mSubj').value, message: $('#mMsg').value };
+  const d = DRAFT[k] || tpl(k); $('#mSubj').value = d.subject; $('#mMsg').value = d.message; draftKind = k;
+}
+document.querySelectorAll('input[name=mk]').forEach((r) => r.addEventListener('change', () => loadDraft(mKind())));
+$('#mReset').onclick = () => { const t = tpl(mKind()); $('#mSubj').value = t.subject; $('#mMsg').value = t.message; DRAFT[mKind()] = null; };
+function mPayload() {
+  const key = mKind() === 'key', fresh = dMode() === 'new', cents = $('#mDk').value === 'cents', amt = Number($('#mDa').value);
+  return { kind: key ? 'key' : 'discount', recipients: mRecipients().join('\n'), max_devices: $('#mDev').value, name: $('#mName').value, subject: $('#mSubj').value, message: $('#mMsg').value, campaign: $('#mCamp').value,
+    discount: key ? null : fresh ? { mode: 'new', kind: cents ? 'cents' : 'percent', amount: cents ? Math.round(amt * 100) : Math.round(amt), name: $('#mDn').value.trim() } : { mode: 'existing', code: $('#mDc').value } };
+}
+$('#mPrev2').onclick = async () => {
+  const b = $('#mPrev2'); b.disabled = true;
+  try {
+    const j = await api('promo_preview', mPayload());
+    $('#pvSubj').innerHTML = 'Subject: <b>' + esc(j.subject) + '</b>';
+    $('#pvBody').innerHTML = j.html; // built and escaped by the server
+    $('#pvBody').querySelectorAll('a').forEach((a) => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+    $('#previewDlg').showModal();
+  } catch (err) { $('#mailErr').textContent = err.message; }
+  finally { b.disabled = false; }
+};
+$('#pvClose').onclick = () => $('#previewDlg').close();
 async function mLoadCodes(pick) {
   const sel = $('#mDc');
   try {
@@ -503,6 +531,8 @@ function openMail(pre) {
     document.querySelector('input[name=dm][value=existing]').checked = true;
     mLoadCodes(pre.code);
   } else if (!GUM.codes) mLoadCodes();
+  if (!SETUP.templates) api('setup').then((j) => { SETUP = j; if (!DRAFT.key && !DRAFT.discount) { draftKind = null; loadDraft(mKind()); } }).catch(() => {});
+  if (!draftKind || draftKind !== mKind()) loadDraft(mKind());
   mUpdate(); setTimeout(() => $('#mTo').focus(), 50);
 }
 $('#mailForm').onsubmit = async (e) => {
@@ -512,14 +542,15 @@ $('#mailForm').onsubmit = async (e) => {
   if (!list.length) return err('Add at least one email address.', $('#mTo'));
   if (bad.length) return err('Fix the addresses that don\'t look right first.', $('#mTo'));
   if (list.length > M.limits.batch) return err(`Send to at most ${M.limits.batch} people at a time.`, $('#mTo'));
-  const discount = key ? null : fresh ? { mode: 'new', kind: $('#mDk').value, amount: $('#mDk').value === 'cents' ? Math.round(Number($('#mDa').value) * 100) : Math.round(Number($('#mDa').value)) } : { mode: 'existing', code: $('#mDc').value };
+  const payload = mPayload(), discount = payload.discount;
+  if (discount && discount.mode === 'new' && discount.name && !/^[A-Za-z0-9_-]{3,40}$/.test(discount.name)) return err('Use 3 to 40 letters, numbers, - or _ for the code name.', $('#mDn'));
   if (discount && discount.mode === 'new' && !(discount.amount > 0 && (discount.kind === 'cents' || discount.amount <= 100))) return err(discount.kind === 'cents' ? 'Enter how many dollars off.' : 'Enter a percentage from 1 to 100.', $('#mDa'));
   if (discount && discount.mode === 'existing' && !discount.code) return err('Pick a code.', $('#mDc'));
   const what = key ? (list.length === 1 ? 'a Pro key' : list.length + ' Pro keys') : (list.length === 1 ? 'a discount code' : list.length + ' discount codes');
   if (!confirm(`Email ${what} to ${list.length === 1 ? list[0] : list.length + ' people'}?`)) return;
   const go = $('#mGo'); go.disabled = true; const label = go.querySelector('span').textContent; go.querySelector('span').textContent = 'Sending…';
   try {
-    const r = await api('promo_send', { kind: key ? 'key' : 'discount', recipients: list.join('\n'), max_devices: $('#mDev').value, name: $('#mName').value, subject: $('#mSubj').value, message: $('#mMsg').value, campaign: $('#mCamp').value, discount });
+    const r = await api('promo_send', payload);
     $('#sentTitle').textContent = r.failed ? `${r.sent} sent, ${r.failed} failed` : r.sent === 1 ? 'Email sent' : `${r.sent} emails sent`;
     $('#sentLede').textContent = r.failed ? 'Failed sends are in the Sent list. Their keys and codes were still made: email a key again from its page in Keys, or a code from the Gumroad tab.' : key ? 'Each key is in the Keys list too.' : 'Each code is in the Gumroad tab too.';
     $('#sentList').innerHTML = r.results.map((x) => `<div><span class="pill ${x.ok ? 'active' : 'refunded'}">${x.ok ? 'Sent' : 'Failed'}</span><span class="to" title="${esc(x.error || '')}">${esc(x.to)}</span><span class="code">${esc(x.ref)}</span></div>`).join('');
