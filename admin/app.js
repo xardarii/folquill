@@ -124,6 +124,7 @@ $('#outBtn').onclick = () => signOut();
 /* ---------- dashboard ---------- */
 const L = { page: 0, total: 0, rows: [], sel: null };
 let SETUP = { mail: false, gumroad: false };
+let CUR = 'keys';
 async function start() {
   try { await api('stats'); } catch (err) { return signOut(err.message); }
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#who').textContent = S.email;
@@ -134,6 +135,7 @@ async function start() {
 function liveRefresh() {
   if (!S || document.hidden || $('#app').classList.contains('hidden')) return;
   loadStats().catch(() => {}); loadList();
+  loadSecurity(true, CUR === 'sec'); // on the Security tab, new items count as seen
 }
 document.addEventListener('visibilitychange', liveRefresh);
 setInterval(liveRefresh, 60_000);
@@ -141,15 +143,17 @@ const figs = (items) => items.map(([v, t, cls], i) => `<div class="fig ${i === 0
 
 /* ---------- security log ---------- */
 function showView(v) {
-  for (const [name, view, tab] of [['keys', '#keysView', '#keysTab'], ['gum', '#gumView', '#gumTab'], ['sec', '#secView', '#secTab']]) {
+  CUR = v;
+  for (const [name, view, tab] of [['keys', '#keysView', '#keysTab'], ['mail', '#mailView', '#mailTab'], ['gum', '#gumView', '#gumTab'], ['sec', '#secView', '#secTab']]) {
     $(view).classList.toggle('hidden', v !== name);
     if (v === name) $(tab).setAttribute('aria-current', 'page'); else $(tab).removeAttribute('aria-current');
   }
 }
 $('#keysTab').onclick = () => showView('keys');
+$('#mailTab').onclick = () => openMail();
 $('#gumTab').onclick = () => { showView('gum'); loadGumroad(); };
 $('#gumReload').onclick = () => loadGumroad();
-$('#secTab').onclick = () => { showView('sec'); loadSecurity(); };
+$('#secTab').onclick = () => { showView('sec'); loadSecurity(false, true); };
 $('#secReload').onclick = () => loadSecurity();
 $('#outAll').onclick = async () => {
   if (!confirm('Sign out the admin account everywhere, including this browser? Use this if you think someone else got in.')) return;
@@ -158,10 +162,11 @@ $('#outAll').onclick = async () => {
 };
 const BAD = ['login_fail', 'mfa_fail', 'login_blocked', 'mfa_blocked', 'api_denied'];
 const MID = ['login_password_ok', 'signout_all'];
+const SIGNIN = ['mfa_ok', 'mfa_enrolled', 'login_password_ok'];
 function secText(e) {
   const x = e.detail || {};
   switch (e.kind) {
-    case 'login_fail': return x.reason === 'not_admin' ? 'Sign-in refused: not the admin email' : 'Wrong password';
+    case 'login_fail': return x.reason === 'not_admin' ? 'Sign-in refused: not an authorised email' : 'Wrong password';
     case 'login_password_ok': return 'Password correct, asked for the 6-digit code';
     case 'login_blocked': return 'Locked out after too many failed tries';
     case 'mfa_ok': return 'Signed in';
@@ -169,12 +174,19 @@ function secText(e) {
     case 'mfa_fail': return x.reason === 'wrong_code' ? 'Wrong 6-digit code' : 'Code step refused (sign-in expired or faked)';
     case 'mfa_blocked': return 'Locked out after too many wrong codes';
     case 'signout_all': return 'Signed out all devices';
-    case 'gum_code_created': return 'Made Gumroad discount code ' + (x.code || '');
-    case 'gum_code_deleted': return 'Deleted Gumroad discount code ' + (x.code || '');
-    case 'api_denied': return ({ no_login: 'Request without a login refused', bad_login: 'Request with a fake or expired login refused', not_admin: 'Request from a non-admin account refused', no_2step: 'Request that skipped the 6-digit code refused' })[x.reason] || 'Request refused';
-    default: return e.kind;
+    case 'act_keys_created': return 'Made ' + (x.count || 1) + ' key' + (x.count > 1 ? 's' : '') + (x.source ? ' (' + (SRC[x.source] || x.source) + ')' : '');
+    case 'act_key_edited': return 'Edited key ' + (x.key || '') + (x.fields ? ': ' + x.fields.join(', ').replace(/_/g, ' ') : '');
+    case 'act_key_deleted': return 'Deleted a key';
+    case 'act_device_removed': return 'Removed ' + (x.device || 'a PC') + ' from a key';
+    case 'act_emails_sent': return 'Emailed ' + (x.kind === 'discount' ? 'discount codes' : 'keys') + ': ' + (x.sent || 0) + ' sent' + (x.failed ? ', ' + x.failed + ' failed' : '') + (x.to ? ' to ' + x.to : '') + (x.campaign ? ' (' + x.campaign + ')' : '');
+    case 'act_codes_created': return 'Made ' + (x.count || 1) + ' single-use discount code' + (x.count > 1 ? 's' : '') + (x.off ? ', ' + x.off : '');
+    case 'act_code_created': case 'gum_code_created': return 'Made discount code ' + (x.code || '') + (x.off ? ', ' + x.off : '');
+    case 'act_code_deleted': case 'gum_code_deleted': return 'Deleted discount code ' + (x.code || '');
+    case 'api_denied': return ({ no_login: 'Request without a login refused', bad_login: 'Request with a fake or expired login refused', not_admin: 'Request from a non-authorised account refused', no_2step: 'Request that skipped the 6-digit code refused' })[x.reason] || 'Request refused';
+    default: return e.kind.replace(/_/g, ' ');
   }
 }
+const isAct = (e) => e.kind.startsWith('act_') || e.kind.startsWith('gum_code');
 function browserOf(ua) {
   if (!ua) return 'Unknown';
   if (!/Mozilla/.test(ua)) return 'Script or tool (' + ua.split(/[\s/]/)[0].slice(0, 20) + ')';
@@ -182,24 +194,59 @@ function browserOf(ua) {
   const o = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
   return b + (o ? ' on ' + o : '');
 }
-async function loadSecurity(quiet) {
+const SEC = { events: [], seenAt: null, shownSeen: null, unread: 0, toasted: false };
+function setBadge(n) { $('#secBadge').textContent = n > 99 ? '99+' : n; $('#secBadge').classList.toggle('hidden', !n); }
+// viewing: true when the Security tab is opened. New items stay highlighted on screen, and the
+// server remembers they were seen, so they don't come back as new on any device.
+async function loadSecurity(quiet, viewing) {
   let j; try { j = await api('security'); } catch (err) { if (!quiet) toast(err.message); return; }
   const s = j.summary;
-  const n = s.failed_since_previous;
-  const since = s.previous_signin ? ' (' + fmtT(s.previous_signin) + ')' : '';
-  $('#secBadge').textContent = n > 99 ? '99+' : n; $('#secBadge').classList.toggle('hidden', !n);
-  const a = $('#secAlert'); a.classList.remove('hidden'); a.classList.toggle('calm', !n);
-  a.innerHTML = n
-    ? `<span class="dot">${icon('alert')}</span><div><b>${n} failed or refused attempt${n === 1 ? '' : 's'} since your previous sign-in${esc(since)}</b><p>If none of them were you, nobody got in: the server refused them all. If you see "Password correct" lines that weren't you, change your password in Supabase.</p></div>`
-    : `<span class="dot">${icon('check')}</span><div><b>All clear</b><p>No failed attempts since your previous sign-in${esc(since)}.</p></div>`;
-  if (quiet && n) toast(`${n} failed sign-in attempt${n === 1 ? '' : 's'} since your last visit: see Security`);
+  SEC.events = j.events; SEC.unread = s.unread; SEC.seenAt = s.seen_at;
+  if ((viewing && !quiet) || SEC.shownSeen === null) SEC.shownSeen = s.seen_at;
+  renderSecAlert(); renderSecRows();
   $('#secStats').innerHTML = figs([[s.failed_24h, 'failed in 24 hours', s.failed_24h ? 'alarm' : ''], [s.failed_7d, 'failed in 7 days'], [s.lockouts_7d, 'lockouts in 7 days'], [s.networks_7d, 'IP addresses with failures (7 days)'], [s.signins_30d, 'your sign-ins (30 days)']]);
-  $('#secRows').innerHTML = j.events.map((e) => `<tr class="${BAD.includes(e.kind) ? 'bad' : MID.includes(e.kind) ? 'mid' : ''}">
-    <td style="white-space:nowrap">${fmtT(e.at)}</td><td><span class="what">${esc(secText(e))}</span></td><td>${esc(e.email || '')}</td>
-    <td class="key">${esc(e.ip || 'unknown')}${e.country ? ' · ' + esc(e.country) : ''}</td>
-    <td title="${esc(e.user_agent || '')}">${esc(browserOf(e.user_agent))}</td></tr>`).join('');
-  $('#secEmpty').classList.toggle('hidden', j.events.length > 0);
+  if (viewing && s.unread) markSecRead(j.events[0]?.at);
+  else setBadge(s.unread);
+  if (quiet && !viewing && s.unread && !SEC.toasted) { SEC.toasted = true; toast(`${s.unread} new security alert${s.unread === 1 ? '' : 's'}: see Security`); }
 }
+async function markSecRead(at) {
+  try { const r = await api('sec_seen', { at: at || new Date().toISOString() }); SEC.seenAt = r.seen_at; SEC.unread = 0; setBadge(0); renderSecAlert(); } catch (err) { toast(err.message); }
+}
+function renderSecAlert() {
+  const a = $('#secAlert'), n = SEC.unread, fresh = SEC.events.filter((e) => BAD.includes(e.kind) && (!SEC.shownSeen || e.at > SEC.shownSeen)).length;
+  a.classList.remove('hidden'); a.classList.toggle('calm', !n);
+  const since = SEC.shownSeen ? ' since ' + fmtT(SEC.shownSeen) : '';
+  if (n) a.innerHTML = `<span class="dot">${icon('alert')}</span><div><b>${n} new failed or refused attempt${n === 1 ? '' : 's'}${esc(since)}</b><p>The server refused them all, so nobody got in. If you see "Password correct" lines that weren't you, change your password in Supabase.</p></div><button class="btn small" id="secRead" type="button">Mark as read</button>`;
+  else if (fresh) a.innerHTML = `<span class="dot">${icon('check')}</span><div><b>Marked as read</b><p>${fresh} attempt${fresh === 1 ? ' is' : 's are'} highlighted below until you leave this page. All were refused.</p></div>`;
+  else a.innerHTML = `<span class="dot">${icon('check')}</span><div><b>All clear</b><p>Nothing new${esc(since)}.</p></div>`;
+  const b = $('#secRead'); if (b) b.onclick = () => markSecRead(SEC.events[0]?.at);
+}
+function renderSecRows() {
+  const q = $('#sq').value.trim().toLowerCase(), f = $('#sf').value;
+  const isNew = (e) => !SEC.shownSeen || e.at > SEC.shownSeen;
+  const rows = SEC.events.filter((e) => {
+    if (f === 'bad' && !BAD.includes(e.kind)) return false;
+    if (f === 'signin' && !SIGNIN.includes(e.kind)) return false;
+    if (f === 'act' && !isAct(e)) return false;
+    if (f === 'new' && !(isNew(e) && BAD.includes(e.kind))) return false;
+    if (!q) return true;
+    return [secText(e), e.email, e.ip, e.country, browserOf(e.user_agent), e.user_agent, fmtT(e.at)].join(' ').toLowerCase().includes(q);
+  });
+  $('#secRows').innerHTML = rows.slice(0, 400).map((e) => {
+    const unread = BAD.includes(e.kind) && isNew(e);
+    const cls = [BAD.includes(e.kind) ? 'bad' : MID.includes(e.kind) ? 'mid' : isAct(e) ? 'act' : '', unread ? 'unread' : ''].join(' ');
+    return `<tr class="${cls}">
+    <td style="white-space:nowrap">${fmtT(e.at)}</td><td><span class="what">${esc(secText(e))}${unread ? '<span class="tag new">New</span>' : ''}${isAct(e) ? '<span class="tag act">Admin</span>' : ''}</span></td><td>${esc(e.email || '')}</td>
+    <td class="key">${esc(e.ip || 'unknown')}${e.country ? ' · ' + esc(e.country) : ''}</td>
+    <td title="${esc(e.user_agent || '')}">${esc(browserOf(e.user_agent))}</td></tr>`;
+  }).join('');
+  $('#secEmpty').classList.toggle('hidden', rows.length > 0);
+  $('#secCount').textContent = SEC.events.length ? `${rows.length === SEC.events.length ? '' : rows.length + ' of '}${SEC.events.length} events from the last 90 days` + (rows.length > 400 ? ' (first 400 shown)' : '') : '';
+}
+let sqT; $('#sq').oninput = () => { clearTimeout(sqT); sqT = setTimeout(renderSecRows, 150); };
+$('#sf').onchange = renderSecRows;
+// leaving the Security tab: highlights reset so only newer items show as new next time
+document.querySelectorAll('.nav button').forEach((b) => b.addEventListener('click', () => { if (b.id !== 'secTab') SEC.shownSeen = SEC.seenAt; }));
 async function loadStats() {
   const { stats: s } = await api('stats');
   $('#stats').innerHTML = figs([[s.active, 'active keys'], [s.devices, 'PCs using Pro'], [s.seen30, 'PCs seen in 30 days'], [s.last30, 'new keys in 30 days'], [s.gumroad, 'from Gumroad'], [s.disabled, 'turned off'], [s.refunded, 'refunded']]);
@@ -312,7 +359,6 @@ $('#newForm').onsubmit = async (e) => {
 $('#madeCopy').onclick = () => copy($('#madeMsg').textContent, 'Message');
 $('#madeClose').onclick = () => $('#madeDlg').close();
 
-if (S) start();
 
 
 /* ---------- gift a key / email a key ---------- */
@@ -327,7 +373,7 @@ function openGift(l) {
   $('#giftNote').textContent = SETUP.mail ? 'Sent from your support Gmail.' : 'Automatic email isn\'t set up yet, so this opens a ready-made email in Gmail for you to send.';
   $('#giftDlg').showModal(); (l ? $('#gEmail') : $('#gName')).focus();
 }
-$('#giftBtn').onclick = () => openGift(null);
+$('#giftBtn').onclick = () => openMail();
 $('#giftForm').onsubmit = async (e) => {
   if (e.submitter && e.submitter.value === 'cancel') return;
   e.preventDefault(); $('#giftErr').textContent = '';
@@ -355,18 +401,20 @@ $('#giftForm').onsubmit = async (e) => {
 
 /* ---------- Gumroad ---------- */
 const money = (c) => '$' + (Number(c || 0) / 100).toFixed(2).replace(/\.00$/, '');
+const GUM = { codes: null };
 async function loadGumroad() {
   const body = $('#gumBody');
   if (!SETUP.gumroad) { try { SETUP = await api('setup'); } catch {} }
   if (!SETUP.gumroad) {
-    body.innerHTML = `<div class="setup"><b>Connect Gumroad to manage it from here.</b> You'll be able to make and delete discount codes and see recent sales.
+    body.innerHTML = `<div class="connect"><b>Connect Gumroad to manage it from here.</b> You'll be able to make and delete discount codes and see recent sales.
       <ol><li>In Gumroad, open <b>Settings → Advanced → Applications</b>, create an application (any name, redirect URI <code>https://localhost</code>), then click <b>Generate access token</b>.</li>
       <li>On your PC, run <code>license-tools\Connect services.cmd</code> and paste the token when it asks. It goes straight into Supabase as the <code>GUMROAD_TOKEN</code> secret.</li>
       <li>Come back here and click Refresh.</li></ol></div>`;
     return;
   }
   body.innerHTML = '<div class="placeholder">Loading…</div>';
-  let j; try { j = await api('gum_overview'); } catch (err) { body.innerHTML = `<div class="setup">${esc(err.message)}</div>`; return; }
+  let j; try { j = await api('gum_overview'); } catch (err) { body.innerHTML = `<div class="connect">${esc(err.message)}</div>`; return; }
+  GUM.codes = j.codes;
   const p = j.product || {};
   const link = (code) => (p.url || 'https://wagma.gumroad.com/l/brmip') + '/' + encodeURIComponent(code);
   body.innerHTML = `
@@ -375,17 +423,17 @@ async function loadGumroad() {
       <div class="figs"><div><b>${p.sales ?? 0}</b><span>sales</span></div><div><b>${money(p.revenue_cents)}</b><span>revenue</span></div></div>
     </div>
     <div class="gsect"><h3>Discount codes</h3>
-      <form class="codeform" id="codeForm">
-        <div><label for="cCode">Code</label><input id="cCode" placeholder="e.g. LAUNCH50" autocomplete="off" required></div>
-        <div><label for="cKind">Type</label><select id="cKind"><option value="percent">% off</option><option value="cents">$ off</option></select></div>
-        <div><label for="cAmt">Amount</label><input id="cAmt" type="number" min="1" step="1" placeholder="50" required></div>
-        <div><label for="cMax">Uses (blank = no limit)</label><input id="cMax" type="number" min="1" step="1"></div>
-        <button class="btn primary" id="cGo" type="submit">${icon('plus')}Make code</button>
+      <form class="gumform" id="gumCodeForm" novalidate>
+        <div><label for="gcCode">Code</label><input id="gcCode" placeholder="e.g. LAUNCH50" autocomplete="off" maxlength="40"></div>
+        <div><label for="gcKind">Type</label><select id="gcKind"><option value="percent">Percent off</option><option value="cents">Dollars off</option></select></div>
+        <div><label for="gcAmt">Amount</label><input id="gcAmt" type="number" min="1" step="1" placeholder="50"></div>
+        <div><label for="gcMax">Uses <span class="opt">blank = no limit</span></label><input id="gcMax" type="number" min="1" step="1"></div>
+        <button class="btn primary" id="gcGo" type="submit">${icon('plus')}Make code</button>
       </form>
-      <div class="err" id="codeErr" role="alert"></div>
+      <div class="err" id="gumCodeErr" role="alert"></div>
       <div class="table gtable"><table><thead><tr><th>Code</th><th>Discount</th><th>Used</th><th></th></tr></thead><tbody>
       ${j.codes.length ? j.codes.map((c) => `<tr><td class="code">${esc(c.code)}</td><td>${c.kind === 'percent' ? esc(String(c.amount)) + '% off' : money(c.amount) + ' off'}</td><td>${c.used}${c.max ? ' of ' + c.max : ''}</td>
-        <td style="text-align:right;white-space:nowrap"><button class="btn small" data-link="${esc(link(c.code))}" type="button">${icon('copy')}Copy link</button><button class="btn small danger" data-del="${esc(c.id)}" data-code="${esc(c.code)}" type="button">${icon('trash')}Delete</button></td></tr>`).join('')
+        <td style="text-align:right;white-space:nowrap"><button class="btn small" data-mailcode="${esc(c.code)}" type="button">${icon('send')}Email</button><button class="btn small" data-link="${esc(link(c.code))}" type="button">${icon('copy')}Copy link</button><button class="btn small danger" data-del="${esc(c.id)}" data-code="${esc(c.code)}" type="button">${icon('trash')}Delete</button></td></tr>`).join('')
         : '<tr><td colspan="4" style="color:var(--faint)">No discount codes yet.</td></tr>'}
       </tbody></table></div>
     </div>
@@ -395,17 +443,113 @@ async function loadGumroad() {
         : '<tr><td colspan="5" style="color:var(--faint)">No sales yet.</td></tr>'}
       </tbody></table></div>
     </div>`;
-  $('#codeForm').onsubmit = async (e) => {
-    e.preventDefault(); $('#codeErr').textContent = ''; $('#cGo').disabled = true;
+  $('#gumCodeForm').onsubmit = async (e) => {
+    e.preventDefault(); $('#gumCodeErr').textContent = '';
+    const code = $('#gcCode').value.trim(), amt = Number($('#gcAmt').value), cents = $('#gcKind').value === 'cents';
+    if (!/^[A-Za-z0-9_-]{3,40}$/.test(code)) { $('#gumCodeErr').textContent = 'Use 3 to 40 letters, numbers, - or _ for the code.'; return $('#gcCode').focus(); }
+    if (!(amt > 0) || (!cents && amt > 100)) { $('#gumCodeErr').textContent = cents ? 'Enter how many dollars off.' : 'Enter a percentage from 1 to 100.'; return $('#gcAmt').focus(); }
+    $('#gcGo').disabled = true;
     try {
-      await api('gum_code_create', { code: $('#cCode').value.trim(), kind: $('#cKind').value, amount: $('#cKind').value === 'cents' ? Math.round(Number($('#cAmt').value) * 100) : $('#cAmt').value, max: $('#cMax').value });
-      toast('Discount code made'); loadGumroad();
-    } catch (err) { $('#codeErr').textContent = err.message; $('#cGo').disabled = false; }
+      await api('gum_code_create', { code, kind: cents ? 'cents' : 'percent', amount: cents ? Math.round(amt * 100) : Math.round(amt), max: $('#gcMax').value });
+      toast('Discount code ' + code + ' made'); loadGumroad();
+    } catch (err) { $('#gumCodeErr').textContent = err.message; $('#gcGo').disabled = false; }
   };
-  $('#cKind').onchange = () => { $('#cAmt').placeholder = $('#cKind').value === 'cents' ? '3 (dollars)' : '50'; $('#cAmt').step = $('#cKind').value === 'cents' ? '0.01' : '1'; };
+  $('#gcKind').onchange = () => { const c = $('#gcKind').value === 'cents'; $('#gcAmt').placeholder = c ? '3' : '50'; $('#gcAmt').step = c ? '0.01' : '1'; };
+  body.querySelectorAll('[data-mailcode]').forEach((b) => b.onclick = () => openMail({ code: b.dataset.mailcode }));
   body.querySelectorAll('[data-link]').forEach((b) => b.onclick = () => copy(b.dataset.link, 'Link'));
   body.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => {
     if (!confirm('Delete the discount code ' + b.dataset.code + '? Links with it stop giving the discount.')) return;
     try { await api('gum_code_delete', { id: b.dataset.del, code: b.dataset.code }); toast('Code deleted'); loadGumroad(); } catch (err) { toast(err.message); }
   });
 }
+
+/* ---------- Emails hub: send Pro keys or discount codes to a list of people ---------- */
+const EMAIL_OK = /^[^\s@<>,;"'\\]+@[^\s@<>,;"'\\]+\.[a-z]{2,}$/i;
+const M = { page: 0, limits: { hour: 40, day: 150, batch: 25 } };
+const mKind = () => document.querySelector('input[name=mk]:checked').value;
+const dMode = () => document.querySelector('input[name=dm]:checked').value;
+function mRecipients() { return [...new Set($('#mTo').value.toLowerCase().split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean))]; }
+function mUpdate() {
+  const list = mRecipients(), bad = list.filter((x) => !EMAIL_OK.test(x)), key = mKind() === 'key', fresh = dMode() === 'new';
+  $('#mKeyOpts').classList.toggle('hidden', !key); $('#mDiscOpts').classList.toggle('hidden', key);
+  $('#dmNew').classList.toggle('hidden', !fresh); $('#dmNewHint').classList.toggle('hidden', !fresh); $('#dmOld').classList.toggle('hidden', fresh);
+  $('#mName').disabled = list.length > 1; if (list.length > 1) $('#mName').value = '';
+  $('#mCount').textContent = bad.length ? `Check ${bad.length === 1 ? 'this address' : 'these addresses'}: ${bad.slice(0, 3).join(', ')}` : list.length ? `${list.length} ${list.length === 1 ? 'person' : 'people'}. Up to ${M.limits.batch} at a time.` : `Up to ${M.limits.batch} people at a time.`;
+  $('#mCount').style.color = bad.length ? 'var(--bad)' : '';
+  const n = list.length - bad.length;
+  let what = '';
+  if (n) {
+    if (key) what = n === 1 ? 'Makes 1 Pro key and emails it.' : `Makes ${n} Pro keys, one for each person.`;
+    else if (fresh) { const a = Number($('#mDa').value); const off = a > 0 ? ($('#mDk').value === 'cents' ? '$' + a : a + '%') + ' off' : 'a discount'; what = n === 1 ? `Makes 1 single-use code for ${off}.` : `Makes ${n} single-use codes for ${off}, one for each person.`; }
+    else what = $('#mDc').value ? `Sends ${$('#mDc').value} to ${n === 1 ? '1 person' : n + ' people'}.` : 'Pick a code.';
+  }
+  $('#mSummary').textContent = what;
+  $('#mGo').querySelector('span').textContent = n > 1 ? `Send ${n} emails` : 'Send';
+}
+['input', 'change'].forEach((t) => $('#mailForm').addEventListener(t, mUpdate));
+async function mLoadCodes(pick) {
+  const sel = $('#mDc');
+  try {
+    if (!GUM.codes) { const j = await api('gum_overview'); GUM.codes = j.codes; }
+    sel.innerHTML = '<option value="">Pick a code</option>' + GUM.codes.map((c) => `<option value="${esc(c.code)}" ${c.max && c.used >= c.max ? 'disabled' : ''}>${esc(c.code)}: ${c.kind === 'percent' ? c.amount + '%' : money(c.amount)} off${c.max ? `, ${Math.max(0, c.max - c.used)} uses left` : ''}</option>`).join('');
+    if (pick) sel.value = pick;
+  } catch (err) { sel.innerHTML = `<option value="">${esc(err.message)}</option>`; }
+  mUpdate();
+}
+function openMail(pre) {
+  showView('mail'); loadMailLog();
+  if (pre && pre.code) {
+    document.querySelector('input[name=mk][value=discount]').checked = true;
+    document.querySelector('input[name=dm][value=existing]').checked = true;
+    mLoadCodes(pre.code);
+  } else if (!GUM.codes) mLoadCodes();
+  mUpdate(); setTimeout(() => $('#mTo').focus(), 50);
+}
+$('#mailForm').onsubmit = async (e) => {
+  e.preventDefault(); $('#mailErr').textContent = '';
+  const list = mRecipients(), bad = list.filter((x) => !EMAIL_OK.test(x)), key = mKind() === 'key', fresh = dMode() === 'new';
+  const err = (m, el) => { $('#mailErr').textContent = m; if (el) el.focus(); };
+  if (!list.length) return err('Add at least one email address.', $('#mTo'));
+  if (bad.length) return err('Fix the addresses that don\'t look right first.', $('#mTo'));
+  if (list.length > M.limits.batch) return err(`Send to at most ${M.limits.batch} people at a time.`, $('#mTo'));
+  const discount = key ? null : fresh ? { mode: 'new', kind: $('#mDk').value, amount: $('#mDk').value === 'cents' ? Math.round(Number($('#mDa').value) * 100) : Math.round(Number($('#mDa').value)) } : { mode: 'existing', code: $('#mDc').value };
+  if (discount && discount.mode === 'new' && !(discount.amount > 0 && (discount.kind === 'cents' || discount.amount <= 100))) return err(discount.kind === 'cents' ? 'Enter how many dollars off.' : 'Enter a percentage from 1 to 100.', $('#mDa'));
+  if (discount && discount.mode === 'existing' && !discount.code) return err('Pick a code.', $('#mDc'));
+  const what = key ? (list.length === 1 ? 'a Pro key' : list.length + ' Pro keys') : (list.length === 1 ? 'a discount code' : list.length + ' discount codes');
+  if (!confirm(`Email ${what} to ${list.length === 1 ? list[0] : list.length + ' people'}?`)) return;
+  const go = $('#mGo'); go.disabled = true; const label = go.querySelector('span').textContent; go.querySelector('span').textContent = 'Sending…';
+  try {
+    const r = await api('promo_send', { kind: key ? 'key' : 'discount', recipients: list.join('\n'), max_devices: $('#mDev').value, name: $('#mName').value, subject: $('#mSubj').value, message: $('#mMsg').value, campaign: $('#mCamp').value, discount });
+    $('#sentTitle').textContent = r.failed ? `${r.sent} sent, ${r.failed} failed` : r.sent === 1 ? 'Email sent' : `${r.sent} emails sent`;
+    $('#sentLede').textContent = r.failed ? 'Failed sends are in the Sent list. Their keys and codes were still made: email a key again from its page in Keys, or a code from the Gumroad tab.' : key ? 'Each key is in the Keys list too.' : 'Each code is in the Gumroad tab too.';
+    $('#sentList').innerHTML = r.results.map((x) => `<div><span class="pill ${x.ok ? 'active' : 'refunded'}">${x.ok ? 'Sent' : 'Failed'}</span><span class="to" title="${esc(x.error || '')}">${esc(x.to)}</span><span class="code">${esc(x.ref)}</span></div>`).join('');
+    $('#sentDlg').showModal();
+    if (!r.failed) { $('#mTo').value = ''; $('#mName').value = ''; }
+    if (!key) GUM.codes = null;
+    loadMailLog(); if (key) { loadList(); loadStats().catch(() => {}); }
+  } catch (err2) { err(err2.message); }
+  finally { go.disabled = false; go.querySelector('span').textContent = label; mUpdate(); }
+};
+$('#sentClose').onclick = () => $('#sentDlg').close();
+async function loadMailLog() {
+  try {
+    const j = await api('email_log', { search: $('#mq').value, page: M.page });
+    M.limits = j.limits;
+    $('#mQuota').textContent = j.mail ? `Sent ${j.sent_hour} of ${j.limits.hour} this hour, ${j.sent_day} of ${j.limits.day} today` : 'Automatic email isn\'t set up';
+    $('#mRows').innerHTML = j.rows.map((r) => `<tr>
+      <td class="sub" style="white-space:nowrap;font-size:12.5px">${fmtT(r.at)}</td>
+      <td><div>${esc(r.to_email)}</div>${r.campaign ? `<div class="sub">${esc(r.campaign)}</div>` : ''}</td>
+      <td class="what2">${r.kind === 'discount' ? 'Discount' : 'Pro key'} <span class="code">${esc(r.ref || '')}</span></td>
+      <td><span class="pill ${r.status === 'sent' ? 'active' : 'refunded'}" title="${esc(r.error || '')}">${r.status === 'sent' ? 'Sent' : 'Failed'}</span></td></tr>`).join('');
+    $('#mEmpty').classList.toggle('hidden', j.rows.length > 0);
+    const from = j.total ? j.page * j.size + 1 : 0, to = j.page * j.size + j.rows.length;
+    $('#mCountAll').textContent = j.total ? `${from}–${to} of ${j.total}` : '';
+    $('#mPrev').disabled = j.page === 0; $('#mNext').disabled = to >= j.total;
+    mUpdate();
+  } catch (err) { toast(err.message); }
+}
+let mqT; $('#mq').oninput = () => { clearTimeout(mqT); mqT = setTimeout(() => { M.page = 0; loadMailLog(); }, 250); };
+$('#mPrev').onclick = () => { M.page = Math.max(0, M.page - 1); loadMailLog(); };
+$('#mNext').onclick = () => { M.page++; loadMailLog(); };
+
+if (S) start();

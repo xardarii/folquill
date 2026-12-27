@@ -28,6 +28,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 svg{display:block}
 
 /* controls */
+a{color:var(--soft);text-underline-offset:2px}a:hover{color:var(--text)}
+a.btn{color:var(--text);text-decoration:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--raised);cursor:pointer;white-space:nowrap;font-weight:500;transition:border-color .15s,background .15s}
 .btn:hover{border-color:#453d5c}
 .btn:disabled{opacity:.45;cursor:default}
@@ -61,7 +63,7 @@ label{display:block;font-size:12.5px;font-weight:500;color:var(--soft);margin:14
 #login .btn.primary{width:100%;height:44px;margin-top:22px;font-size:15px}
 .linkbtn{background:none;border:0;color:var(--soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0;margin-top:16px;font-size:13px}
 .linkbtn:hover{color:var(--text)}
-.code{font:600 26px var(--mono);letter-spacing:.5em;text-align:center;padding:12px 0 12px .5em;height:58px}
+input.otp{font:600 26px var(--mono);letter-spacing:.5em;text-align:center;padding:12px 0 12px .5em;height:58px}
 .setup{display:grid;grid-template-columns:230px 1fr;gap:32px;margin-top:22px;align-items:start}
 .qr{background:#fff;border-radius:14px;padding:14px;box-shadow:0 0 0 6px var(--nib-deep)}
 .qr img{width:100%;aspect-ratio:1;display:block}
@@ -91,7 +93,7 @@ label{display:block;font-size:12.5px;font-weight:500;color:var(--soft);margin:14
 .rail .me .btn{width:100%}
 
 .view{display:flex;flex-direction:column;min-height:0;min-width:0;height:100%}
-.pagehead{display:flex;align-items:flex-end;gap:16px;padding:26px 30px 18px}
+.pagehead{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px 16px;padding:26px 30px 18px}
 .pagehead h1{font:400 38px/1 var(--serif);margin:0;letter-spacing:-.01em}
 .pagehead .acts{margin-left:auto;display:flex;gap:8px}
 
@@ -202,21 +204,71 @@ tr.mid .what::before{background:var(--soft)}
 .gcard .figs span{color:var(--faint);font-size:12px}
 .gsect{margin-top:30px}
 .gsect h3{font-size:12px;font-weight:600;color:var(--faint);margin:0 0 10px}
-.codeform{display:grid;grid-template-columns:1.4fr .8fr .7fr .8fr auto;gap:10px;align-items:end;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-.codeform label{margin-top:0}
-.codeform .btn{height:40px}
+.gumform{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.9fr) minmax(0,.7fr) minmax(0,.9fr) auto;gap:12px;align-items:end;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.gumform label{margin-top:0}
+.gumform .btn{height:40px}
 .gtable td{font-size:13px;vertical-align:middle}
 .gtable .code{font-family:var(--mono);font-weight:600}
 .gtable .btn{margin-left:4px}
 .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--line-2);color:var(--soft)}
 .tag.bad{background:var(--bad-bg);color:var(--bad)}
 .tag.ok{background:var(--ok-bg);color:var(--ok)}
-.setup{padding:20px 22px;border:1px dashed var(--line);border-radius:16px;margin-top:6px;color:var(--soft);font-size:14px;line-height:1.6;max-width:760px}
-.setup b{color:var(--text)}
-.setup ol{margin:10px 0 0;padding-left:20px}
-.setup code{font-family:var(--mono);background:var(--line-2);padding:1px 6px;border-radius:6px;color:var(--text)}
+.connect{padding:20px 22px;border:1px dashed var(--line);border-radius:16px;margin-top:6px;color:var(--soft);font-size:14px;line-height:1.6;max-width:760px}
+.connect b{color:var(--text)}
+.connect ol{margin:10px 0 0;padding-left:20px}
+.connect code{font-family:var(--mono);background:var(--line-2);padding:1px 6px;border-radius:6px;color:var(--text)}
 dialog .note{font-size:12.5px;color:var(--faint);margin:12px 0 0}
-@media (max-width:900px){.codeform{grid-template-columns:1fr 1fr}.gcard .figs{margin-left:0}}
+@media (max-width:1150px){.gumform{grid-template-columns:1fr 1fr}.gumform .btn{grid-column:1/-1}}
+@media (max-width:900px){.gcard .figs{margin-left:0}}
+
+/* emails hub */
+.scroll{flex:1;min-height:0;overflow:auto;padding:0 30px 40px}
+.quota{font-size:12.5px;color:var(--faint);align-self:center}
+.mailgrid{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.25)}
+.card-h{font:600 15px/1.3 Inter;margin:0}
+.card-top{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.card-top .search{max-width:320px;margin-left:auto}
+.compose .card-h{margin-bottom:14px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;background:var(--ink);border:1px solid var(--line);border-radius:11px}
+.seg label{margin:0;cursor:pointer;position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 10px;border-radius:8px;color:var(--soft);font-weight:500;font-size:13px;text-align:center;transition:background .15s,color .15s}
+.seg span svg{width:15px;height:15px;flex:none}
+.seg input:checked+span{background:var(--raised);color:var(--text);box-shadow:0 0 0 1px var(--line)}
+.seg input:focus-visible+span{outline:2px solid var(--nib);outline-offset:1px}
+.seg.small{margin-top:14px}.seg.small span{height:30px;font-size:12.5px}
+.hint{font-size:12.5px;color:var(--faint);margin:6px 0 0}
+.opt{font-weight:400;color:var(--faint)}
+.compose-foot{display:flex;align-items:center;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line-2)}
+.compose-foot .hint{margin:0;flex:1;min-width:0}
+.compose-foot .btn{flex:none}
+.history{padding:18px 0 0;overflow:hidden}
+.history .card-top{padding:0 22px}
+.table.flat{max-height:62vh}
+.table.flat th{background:var(--surface)}
+.table.flat th:first-child,.table.flat td:first-child{padding-left:22px}
+.table.flat th:last-child,.table.flat td:last-child{padding-right:22px}
+.table.flat td{padding:11px 10px}.table.flat th{padding:8px 10px}
+.table.flat td:nth-child(2){overflow-wrap:anywhere;min-width:160px}
+.history .pager{padding:10px 22px}
+.what2{font-size:13px}
+.what2 .code{display:block;font-family:var(--mono);font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.results{margin-top:14px;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.results div{display:flex;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line-2);font-size:13px}
+.results div:last-child{border-bottom:0}
+.results .to{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.results .code{font-family:var(--mono);font-size:12px;color:var(--soft)}
+@media (max-width:1250px){.mailgrid{grid-template-columns:1fr}.compose{max-width:640px}}
+
+/* security log extras */
+.sectools{padding-top:0}
+tr.unread td{background:rgba(240,110,210,.05)}
+tr.unread td:first-child{box-shadow:inset 2px 0 var(--nib)}
+.tag.new{background:var(--nib-deep);color:var(--nib);margin-left:8px}
+.tag.act{background:#1d2333;color:#9db4ff}
+.status .btn{margin-left:auto;flex:none}
+tr.act .what::before{background:#7d9cff}
 
 /* dialogs */
 dialog{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:26px;width:min(480px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.55)}
@@ -225,7 +277,7 @@ dialog h2{font:400 30px/1.1 var(--serif);margin:0}
 dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}
 dialog p.lede{color:var(--soft);margin:6px 0 0}
 .msg{white-space:pre-wrap;background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;margin-top:12px;max-height:50vh;overflow:auto}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);background:var(--text);color:var(--ink);font-weight:500;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.4);z-index:10}
+#toast{position:fixed;left:50%;top:18px;max-width:min(420px,calc(100vw - 32px));transform:translate(-50%,-8px);background:var(--text);color:var(--ink);font-weight:500;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.4);z-index:10}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media (max-width:1100px){.split{grid-template-columns:minmax(0,1fr) 380px}}
@@ -238,7 +290,8 @@ dialog p.lede{color:var(--soft);margin:6px 0 0}
   .view{height:auto}
   .split{grid-template-columns:1fr}.listpane{border-right:0}.table{max-height:60vh}
   .detail{border-top:1px solid var(--line-2)}
-  .pagehead,.overview,.tools,.pager,.sechint{padding-left:18px;padding-right:18px}.status{margin-left:18px;margin-right:18px}
+  .pagehead,.overview,.tools,.pager,.sechint,.scroll,.gumbody{padding-left:18px;padding-right:18px}.status{margin-left:18px;margin-right:18px}
+  .card-top{flex-wrap:wrap}.card-top .search{max-width:none;margin-left:0;flex-basis:100%}
   th:first-child,td:first-child{padding-left:18px}
   td .key{white-space:nowrap}.tools select{width:118px}.fig.lead b{font-size:44px}
   .setup{grid-template-columns:1fr}.qr{max-width:230px;margin:0 auto}
@@ -258,14 +311,14 @@ dialog p.lede{color:var(--soft);margin:6px 0 0}
   <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
   <symbol id="i-pc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
   <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v7h14v-7M12 8v12M12 8S10.5 3 8 4.5 9.5 8 12 8zM12 8s1.5-5 4-3.5S14.5 8 12 8z"/></symbol><symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol><symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
-  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></symbol><symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
 </svg>
 
 <section id="login">
   <form id="loginForm">
     <div class="brandline"><svg class="mark"><use href="#i-mark"/></svg><span>Folquill<small>Admin</small></span></div>
     <h1>Sign in</h1>
-    <p class="lede">Only the admin account can get in. Every attempt is logged.</p>
+    <p class="lede">For authorised personnel only.</p>
     <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
     <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
     <button class="btn primary" type="submit">Continue</button>
@@ -275,7 +328,7 @@ dialog p.lede{color:var(--soft);margin:6px 0 0}
     <div class="brandline"><svg class="mark"><use href="#i-mark"/></svg><span>Folquill<small>Admin</small></span></div>
     <h1>Enter your code</h1>
     <p class="lede">Open your authenticator app and type the 6-digit code for Folquill.</p>
-    <label for="code">6-digit code</label><input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required>
+    <label for="code">6-digit code</label><input id="code" class="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required>
     <button class="btn primary" type="submit">Sign in</button>
     <div class="err" id="codeErr" role="alert"></div>
     <button class="linkbtn" type="button" data-back>Use a different account</button>
@@ -295,7 +348,7 @@ dialog p.lede{color:var(--soft);margin:6px 0 0}
           <li><b>Add an account</b> in the app and scan the QR code.</li>
           <li><b>Type the 6-digit code</b> the app shows.</li>
         </ol>
-        <label for="setupCode">6-digit code</label><input id="setupCode" class="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required>
+        <label for="setupCode">6-digit code</label><input id="setupCode" class="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required>
         <button class="btn primary" type="submit">Turn on and sign in</button>
         <div class="err" id="setupErr" role="alert"></div>
         <button class="linkbtn" type="button" data-back>Cancel</button>
@@ -309,6 +362,7 @@ dialog p.lede{color:var(--soft);margin:6px 0 0}
     <div class="brand"><svg class="mark"><use href="#i-mark"/></svg><div><b>Folquill</b><small>Admin</small></div></div>
     <nav class="nav" aria-label="Views">
       <button id="keysTab" type="button" aria-current="page"><svg><use href="#i-key"/></svg><span>Keys</span></button>
+      <button id="mailTab" type="button"><svg><use href="#i-send"/></svg><span>Emails</span></button>
       <button id="gumTab" type="button"><svg><use href="#i-bag"/></svg><span>Gumroad</span></button>
       <button id="secTab" type="button"><svg><use href="#i-shield"/></svg><span>Security</span><span class="badge hidden" id="secBadge"></span></button>
     </nav>
@@ -320,7 +374,7 @@ dialog p.lede{color:var(--soft);margin:6px 0 0}
   </aside>
 
   <section class="view" id="keysView" aria-label="Keys">
-    <div class="pagehead"><h1>Pro keys</h1><div class="acts"><button class="btn" id="giftBtn" type="button"><svg><use href="#i-gift"/></svg>Gift a key</button><button class="btn primary" id="newBtn" type="button"><svg><use href="#i-plus"/></svg>New key</button></div></div>
+    <div class="pagehead"><h1>Pro keys</h1><div class="acts"><button class="btn" id="giftBtn" type="button"><svg><use href="#i-send"/></svg>Send by email</button><button class="btn primary" id="newBtn" type="button"><svg><use href="#i-plus"/></svg>New key</button></div></div>
     <div class="overview" id="stats" aria-live="polite"></div>
     <div class="split">
       <section class="listpane" aria-label="Key list">
@@ -335,6 +389,50 @@ dialog p.lede{color:var(--soft);margin:6px 0 0}
     </div>
   </section>
 
+  <section class="view hidden" id="mailView" aria-label="Emails">
+    <div class="pagehead"><h1>Emails</h1><div class="acts"><span class="quota" id="mQuota"></span></div></div>
+    <div class="scroll">
+      <div class="mailgrid">
+        <form class="card compose" id="mailForm" novalidate>
+          <h2 class="card-h">New email</h2>
+          <div class="seg" role="radiogroup" aria-label="What to send">
+            <label><input type="radio" name="mk" value="key" checked><span><svg><use href="#i-key"/></svg>Pro key</span></label>
+            <label><input type="radio" name="mk" value="discount"><span><svg><use href="#i-tag"/></svg>Discount code</span></label>
+          </div>
+          <label for="mTo">To</label>
+          <textarea id="mTo" rows="3" placeholder="One or more email addresses, separated by commas or new lines" autocomplete="off" spellcheck="false"></textarea>
+          <p class="hint" id="mCount">Up to 25 people at a time.</p>
+          <div id="mKeyOpts" class="grid2">
+            <div><label for="mDev">Devices per key</label><input id="mDev" type="number" min="1" max="10" value="2"></div>
+            <div><label for="mName">Their name (one person only)</label><input id="mName" autocomplete="off"></div>
+          </div>
+          <div id="mDiscOpts" class="hidden">
+            <div class="seg small" role="radiogroup" aria-label="Which code">
+              <label><input type="radio" name="dm" value="new" checked><span>New code for each person</span></label>
+              <label><input type="radio" name="dm" value="existing"><span>An existing code</span></label>
+            </div>
+            <div id="dmNew" class="grid2">
+              <div><label for="mDk">Discount</label><select id="mDk"><option value="percent">Percent off</option><option value="cents">Dollars off</option></select></div>
+              <div><label for="mDa">Amount</label><input id="mDa" type="number" min="1" step="1" placeholder="20"></div>
+            </div>
+            <p class="hint" id="dmNewHint">Each person gets their own code that works once, so a forwarded email can't be reused.</p>
+            <div id="dmOld" class="hidden"><label for="mDc">Code</label><select id="mDc"><option value="">Loading codes…</option></select></div>
+          </div>
+          <label for="mSubj">Subject <span class="opt">optional</span></label><input id="mSubj" autocomplete="off" maxlength="150">
+          <label for="mMsg">Message <span class="opt">optional</span></label><textarea id="mMsg" rows="3" maxlength="1500" placeholder="Replaces the standard opening line."></textarea>
+          <label for="mCamp">Campaign <span class="opt">optional, for your records</span></label><input id="mCamp" autocomplete="off" maxlength="80" placeholder="e.g. Eid offer">
+          <div class="err" id="mailErr" role="alert"></div>
+          <div class="compose-foot"><span id="mSummary" class="hint"></span><button class="btn primary" id="mGo" type="submit"><svg><use href="#i-send"/></svg><span>Send</span></button></div>
+        </form>
+        <section class="card history" aria-label="Sent emails">
+          <div class="card-top"><h2 class="card-h">Sent</h2><div class="search"><svg><use href="#i-search"/></svg><input id="mq" type="search" placeholder="Search email, code, key or campaign" aria-label="Search sent emails"></div></div>
+          <div class="table flat"><table><thead><tr><th>When</th><th>To</th><th>Sent</th><th>Status</th></tr></thead><tbody id="mRows"></tbody></table><div class="empty hidden" id="mEmpty"><b>Nothing sent yet</b>Emails you send appear here.</div></div>
+          <div class="pager"><span id="mCountAll"></span><button class="btn small" id="mPrev" type="button">Previous</button><button class="btn small" id="mNext" type="button">Next</button></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
   <section class="view gumview hidden" id="gumView" aria-label="Gumroad">
     <div class="pagehead"><h1>Gumroad</h1><div class="acts"><a class="btn small" id="gumOpen" href="https://gumroad.com/products" target="_blank" rel="noopener noreferrer">Open Gumroad</a><button class="btn small" id="gumReload" type="button"><svg><use href="#i-refresh"/></svg>Refresh</button></div></div>
     <div id="gumBody" class="gumbody"><div class="placeholder">Loading…</div></div>
@@ -344,8 +442,12 @@ dialog p.lede{color:var(--soft);margin:6px 0 0}
     <div class="pagehead"><h1>Security</h1><div class="acts"><button class="btn small" id="secReload" type="button"><svg><use href="#i-refresh"/></svg>Refresh</button><button class="btn danger small" id="outAll" type="button">Sign out all devices</button></div></div>
     <div class="status hidden" id="secAlert" role="alert"></div>
     <div class="overview" id="secStats"></div>
-    <div class="sechint"><p>Every sign-in attempt and refused request from the last 30 days, newest first, in your PC's time.</p></div>
-    <div class="table"><table><thead><tr><th>When</th><th>What happened</th><th>Email used</th><th>IP address</th><th>Browser</th></tr></thead><tbody id="secRows"></tbody></table><div class="empty hidden" id="secEmpty"><b>All quiet</b>Nothing has been logged yet.</div></div>
+    <div class="tools sectools">
+      <div class="search"><svg><use href="#i-search"/></svg><input id="sq" type="search" placeholder="Search events, emails, IP addresses, countries or browsers" aria-label="Search the security log"></div>
+      <select id="sf" aria-label="Show"><option value="">Everything</option><option value="new">New since last read</option><option value="bad">Problems</option><option value="signin">Sign-ins</option><option value="act">Admin actions</option></select>
+    </div>
+    <div class="table"><table><thead><tr><th>When</th><th>What happened</th><th>Email used</th><th>IP address</th><th>Browser</th></tr></thead><tbody id="secRows"></tbody></table><div class="empty hidden" id="secEmpty"><b>Nothing matches</b>Clear the search or pick Everything.</div></div>
+    <div class="pager"><span id="secCount"></span></div>
   </section>
 </div>
 
@@ -388,6 +490,13 @@ dialog p.lede{color:var(--soft);margin:6px 0 0}
     <div class="err" id="giftErr" role="alert"></div>
     <div class="actions"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="giftGo" value="ok"><svg><use href="#i-mail"/></svg><span>Send key</span></button></div>
   </form>
+</dialog>
+
+<dialog id="sentDlg">
+  <h2 id="sentTitle">Sent</h2>
+  <p class="lede" id="sentLede"></p>
+  <div class="results" id="sentList"></div>
+  <div class="actions"><button class="btn primary" id="sentClose" type="button">Done</button></div>
 </dialog>
 
 <div id="toast" role="status"></div>
