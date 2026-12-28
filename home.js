@@ -203,3 +203,6 @@ function findPII(text, kinds) {
     document.getElementById('buyNote').innerHTML = 'Your key arrives by email. Refund within 14 days, see the <a href="refunds.html">refund policy</a>.';
   } else buy.addEventListener('click', (e) => e.preventDefault());
 })();
+
+// the "Android coming soon" badge opens its answer in the questions
+addEventListener("click",e=>{const a=e.target.closest('a[href="#android"]');if(a){const d=document.getElementById("android");if(d)d.open=true;}});if(location.hash==="#android"){const d=document.getElementById("android");if(d)d.open=true;}

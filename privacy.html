@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy policy | Folquill</title>
 <meta name="description" content="How Folquill and this website handle your personal data.">
@@ -29,16 +31,17 @@
 <div class="nav-actions"><a class="btn btn-violet btn-sm" href="https://github.com/xardarii/folquill/releases/latest/download/FolquillSetup.exe">Download free</a></div></nav></header>
 <main id="main">
 <h1>Privacy policy</h1>
-<p class="updated">Last updated 26 December 2026</p>
+<p class="updated">Last updated 28 December 2026</p>
 
 <div class="summary">
 <h2>In short</h2>
 <ul>
-<li>Folquill works on your computer. Your PDFs are never uploaded to us or anyone else.</li>
+<li>Folquill works on your computer or phone. Your PDFs, scans and notes are never uploaded to us or anyone else.</li>
 <li>The app has no accounts, analytics, ads or crash reporting.</li>
-<li>Only two features use the internet: voice typing (Pro) and the update check. Both ask you first.</li>
+<li>The app goes online only to activate and re-check a Pro key, to check for updates (Windows, if you allow it) and for voice typing (Pro, asks first).</li>
 <li>This website sets no cookies and loads nothing from other sites.</li>
 <li>If you buy Pro, we get your name, email and order details from the payment provider so we can send your key and help you.</li>
+<li>To have your key, devices and emails deleted, write to us. We do it within 30 days.</li>
 </ul>
 </div>
 
@@ -47,7 +50,7 @@
 
 <h2>The Folquill app</h2>
 <h3>Your documents</h3>
-<p>Folquill opens, edits and saves PDFs on your own computer. The app's page is locked by a security policy that blocks it from connecting to the internet, so it cannot send your documents anywhere. We never receive your files.</p>
+<p>Folquill opens, edits and saves PDFs on your own computer or phone. The app's page is locked by a security policy that blocks it from connecting to the internet, so it cannot send your documents anywhere. We never receive your files.</p>
 <h3>What the app stores on your computer</h3>
 <p>To work, Folquill keeps some information inside the app on your computer. Apart from Pro activation (below), none of it is sent to us.</p>
 <div class="table-wrap"><table>
@@ -57,10 +60,20 @@
 <tr><td>Signatures you choose to save</td><td>So you can place them again</td><td>Delete them in the signature window</td></tr>
 <tr><td>Smart Fill details (name, address and others you enter)</td><td>To fill forms for you</td><td>Smart tab, My Details</td></tr>
 <tr><td>A recovery copy of unsaved work</td><td>To restore your work if the app closes unexpectedly</td><td>Deleted automatically when you save or close the document</td></tr>
+<tr><td>My files and Recent (Android): your scans, notes and saved files</td><td>So you can find and reopen them</td><td>Long-press a file and choose Delete, or Settings, Clear recent files</td></tr>
 <tr><td>A cache of OCR language data</td><td>To read scans faster next time</td><td>Delete the app's data folder (see below)</td></tr>
 <tr><td>Your Pro key and activation pass (with your name and a shortened email), stored encrypted for your Windows account</td><td>To unlock Pro</td><td>Help &amp; about, Folquill Pro, Remove Pro from this PC</td></tr>
 </tbody></table></div>
-<p>When you uninstall Folquill, its program files are removed. App data is kept in your user folder (<code>%LOCALAPPDATA%\Folquill</code>) and you can delete that folder to remove everything.</p>
+<p>When you uninstall Folquill on Windows, it asks whether to delete its app data too (the <code>%LOCALAPPDATA%\Folquill</code> folder). If you keep it, you can delete that folder yourself at any time. On Android, uninstalling Folquill deletes everything it stored.</p>
+<h3>The Android app</h3>
+<p>The Android app works the same way: your files are opened, edited and saved on your phone and never uploaded.</p>
+<ul>
+<li><b>Camera.</b> Used only while you scan, after you allow it in Android. The pictures stay on your phone.</li>
+<li><b>Google’s scanner (optional).</b> Folquill’s own scanner is the default and uses no Google service. If you choose Google’s scanner in Settings, Google Play services on your phone does the scan. Google may collect basic usage data about that feature under the <a href="https://policies.google.com/privacy">Google privacy policy</a>. Your scans are not sent to us.</li>
+<li><b>My files and Recent.</b> Scans, notes and saved files are kept in Folquill’s private storage on your phone. Other apps can’t see them.</li>
+<li><b>Backups.</b> Folquill turns off Android backup, so none of its data is copied to Google Drive or to a new phone.</li>
+<li><b>Updates</b> come from Google Play. Folquill itself doesn’t check for them.</li>
+</ul>
 <h3>Voice typing (Pro)</h3>
 <p>Voice typing uses the speech recognition built into Microsoft Edge WebView2 (or your browser). Before it starts, Folquill asks for your permission. If you agree, your speech is sent to an online speech service run by Microsoft (or your browser's maker) to turn it into text. That service is covered by its provider's privacy statement, not this one. We never receive your audio or text. If you prefer to stay fully offline, use Windows voice typing instead (Windows key + H).</p>
 <h3>Update check</h3>
@@ -76,17 +89,19 @@
 <p>Downloads are served by GitHub from the Folquill repository on github.com.</p>
 
 <h2>Pro activation</h2>
-<p>Folquill Pro is activated online so that one key can't be used on unlimited computers. Folquill.exe (not the editor page) contacts our licence server when you enter a key, about every few days afterwards while you're online, and when you remove Pro from a PC. Each time it sends:</p>
-<ul><li>your Pro key</li><li>a code made by scrambling your PC's Windows machine ID with a one-way function (it can't be turned back into the ID)</li><li>your PC's name, as set in Windows, so you can tell your PCs apart if you contact us</li><li>the Folquill version</li></ul>
-<p>The server also sees your IP address. We don't store it; we keep only a scrambled form that changes every day, for at most a short time, to stop people guessing keys. No documents, file names or usage details are ever sent.</p>
-<p>The server keeps: your key, your name and email (from your purchase), which PCs the key is activated on (the scrambled code, the PC name, the Folquill version, and when each PC was added and last checked in), and a log of activations and changes to the key. We use this to let you use Pro on up to 2 PCs, to stop shared or refunded keys, and to help you if you lose your key. If you bought through Gumroad, the server asks Gumroad to confirm your purchase and whether it was refunded.</p>
-<p>The licence server runs on Supabase (Supabase, Inc.), which stores this data for us in the European Union (Stockholm, Sweden) under a data processing agreement. You can see which PCs use your key, or ask us to remove them, by contacting us.</p>
+<p>Folquill Pro is activated online so that one key can't be used on unlimited devices. The app (not the editor page) contacts our licence server when you enter a key, about every few days afterwards while you're online, and when you remove Pro from a device. Each time it sends:</p>
+<ul><li>your Pro key</li><li>a code made by scrambling your PC's Windows machine ID, or your phone's Android ID, with a one-way function (it can't be turned back into the ID)</li><li>your PC's name as set in Windows, or your phone's maker and model, so you can tell your devices apart if you contact us</li><li>the Folquill version</li></ul>
+<p>The server also sees your IP address. We don't store it; we keep only a scrambled form, made with a secret key and changed every day, to stop people guessing keys, and we delete it after 30 days. No documents, file names or usage details are ever sent.</p>
+<p>The server keeps: your key, your name and email (from your purchase), which devices the key is activated on (the scrambled code, the device name, the Folquill version, and when each device was added and last checked in), and a log of activations and changes to the key. We keep these while your licence exists. We use this to let you use Pro on up to 2 devices, to stop shared or refunded keys, and to help you if you lose your key. If you bought through Gumroad, the server asks Gumroad to confirm your purchase and whether it was refunded.</p>
+<p>The licence server runs on Supabase (Supabase, Inc.), which stores this data for us in the European Union (Stockholm, Sweden) under a data processing agreement. You can see which devices use your key, or ask us to remove them, by contacting us.</p>
 
 <h2>When you buy Folquill Pro</h2>
 <p>Payments are handled by our payment provider, Gumroad. Gumroad collects your payment details; we never see your card or bank details. The provider is responsible for its own processing under its privacy policy.</p>
 <p>From the provider we receive:</p>
 <ul><li>your name and email address</li><li>your country</li><li>what you bought, the price and the order number</li></ul>
-<p>We use this to create and send your licence key, to help you with support, refunds and lost keys, and to keep the business and tax records the law requires. We keep a record of each key we issue (name, email, date and key ID) for as long as your licence is supported and for as long as tax law requires us to keep sales records (in Pakistan, generally six years). We do not sell or share your data, and we do not send marketing emails unless you separately ask for them.</p>
+<p>We use this to create and send your licence key, to help you with support, refunds and lost keys, and to keep the business and tax records the law requires. We keep a record of each key we issue (name, email, date and key ID) for as long as your licence is supported and for as long as tax law requires us to keep sales records (in Pakistan, generally six years). We do not sell or share your data.</p>
+<h3>Emails from us</h3>
+<p>We send your key, support replies and, now and then, a discount code or a free key to people who bought from us. Every offer email has an unsubscribe link; reply “unsubscribe” and we stop. We don’t email people who haven’t bought from us or asked us to. Our emails are sent from our Gmail account (Google). We keep a log of each email we send (the address, date, subject and the key or code it contained) for up to 2 years. If we give you a free key, we store your name (if given) and email with it.</p>
 <p>If you email us, we use your message and email address only to reply and keep a record of the conversation.</p>
 
 <h2>Legal bases (for visitors in the EU, UK and similar places)</h2>
@@ -94,22 +109,23 @@
 <li>To send and support your licence: performing our contract with you.</li>
 <li>To keep sales and tax records: complying with legal obligations.</li>
 <li>To answer messages and keep our records accurate: our legitimate interest in running the business.</li>
-<li>Pro activation and the PC list: performing our contract with you (it's how the 2-PC licence works) and our legitimate interest in preventing key sharing.</li>
+<li>Offer emails to customers: our legitimate interest in telling customers about our own products, and you can unsubscribe at any time.</li>
+<li>Pro activation and the device list: performing our contract with you (it's how the 2-PC licence works) and our legitimate interest in preventing key sharing.</li>
 <li>Update check: your consent, given when Folquill first asks. Turn it off in Help &amp; about.</li>
 <li>Voice typing: your consent. You can give it once or for every time. To withdraw an "Always allow", open Help, Folquill Pro, and choose Ask before online voice typing.</li>
 </ul>
 
 <h2>International transfers</h2>
-<p>We are based in Pakistan. Our payment provider (Gumroad), Supabase and GitHub are based in the United States and may process data in other countries. Where the law requires it, these providers use safeguards such as standard contractual clauses.</p>
+<p>We are based in Pakistan. Our payment provider (Gumroad), Supabase, GitHub and Google (for our email) are based in the United States and may process data in other countries. Where the law requires it, these providers use safeguards such as standard contractual clauses.</p>
 
 <h2>Your rights</h2>
-<p>Depending on where you live, you can ask us to show you the personal data we hold about you, correct it, delete it, limit or object to how we use it, or give you a copy. Contact <span data-contact>wagma.support@gmail.com</span>. We reply within 30 days. We may need to keep some records where the law requires it, such as tax records. You also have the right to complain to your local data protection authority.</p>
+<p>Depending on where you live, you can ask us to show you the personal data we hold about you, correct it, delete it, limit or object to how we use it, or give you a copy. Contact <span data-contact>wagma.support@gmail.com</span>. We reply within 30 days. Folquill has no accounts: to have your key, device list and emails deleted, write from the email you bought with, with the subject “Delete my data”. We may need to keep some records where the law requires it, such as tax records. You also have the right to complain to your local data protection authority.</p>
 
 <h2>Children</h2>
-<p>Folquill is not aimed at children under 13, and we do not knowingly collect their personal data.</p>
+<p>Folquill is not aimed at children under 13 (or the minimum age for consent in your country), and we do not knowingly collect their personal data.</p>
 
 <h2>Security</h2>
-<p>Your documents stay on your device. We keep the records of issued keys private, on a password-protected computer, and share them with no one.</p>
+<p>Your documents stay on your device. Key records are kept on our licence server and shared with no one. Only our server code and our admin page can reach them, and the admin page needs a password and a second sign-in code.</p>
 
 <h2>Changes</h2>
 <p>If we change this policy, we will update the date at the top. If a change affects how we use data you already gave us, we will tell you before it applies.</p>

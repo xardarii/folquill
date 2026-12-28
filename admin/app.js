@@ -162,7 +162,7 @@ $('#outAll').onclick = async () => {
 };
 const BAD = ['login_fail', 'mfa_fail', 'login_blocked', 'mfa_blocked', 'api_denied'];
 const MID = ['login_password_ok', 'signout_all'];
-const SIGNIN = ['mfa_ok', 'mfa_enrolled', 'login_password_ok'];
+const SIGNIN = ['mfa_ok', 'mfa_enrolled', 'login_password_ok', 'new_session'];
 function secText(e) {
   const x = e.detail || {};
   switch (e.kind) {
@@ -170,6 +170,7 @@ function secText(e) {
     case 'login_password_ok': return 'Password correct, asked for the 6-digit code';
     case 'login_blocked': return 'Locked out after too many failed tries';
     case 'mfa_ok': return 'Signed in';
+    case 'new_session': return 'New admin session started';
     case 'mfa_enrolled': return 'Set up 2-step login and signed in';
     case 'mfa_fail': return x.reason === 'wrong_code' ? 'Wrong 6-digit code' : 'Code step refused (sign-in expired or faked)';
     case 'mfa_blocked': return 'Locked out after too many wrong codes';
